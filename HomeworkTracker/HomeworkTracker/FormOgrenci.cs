@@ -19,5 +19,15 @@ namespace HomeworkTracker
             ogrenciId = id;
             Text = "Hoş geldin, " + adSoyad;
         }
+
+
+
+        private void btnDosyaSec_Click(object sender, EventArgs e)
+        {
+            if (ofdPdf.ShowDialog() == DialogResult.OK)
+            {
+                txtPdfYolu.Text = ofdPdf.FileName;
+            }
+        }
     }
 }
