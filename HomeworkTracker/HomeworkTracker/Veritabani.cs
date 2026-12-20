@@ -15,7 +15,9 @@ namespace HomeworkTracker
 
         public static SqliteConnection BaglantiAc()
         {
-            var baglanti = new SqliteConnection($"Data Source={dosyaYolu}");
+            var baglanti = new SqliteConnection(
+                $"Data Source={dosyaYolu};Foreign Keys=True");
+
             baglanti.Open();
             return baglanti;
         }
@@ -34,6 +36,17 @@ namespace HomeworkTracker
                     Rol TEXT NOT NULL
                 );
 
+                                  
+                 CREATE TABLE IF NOT EXISTS OdevTanimlari (
+                   Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                   OgretmenId INTEGER NOT NULL REFERENCES Kullanicilar(Id),
+                   Baslik TEXT NOT NULL,
+                   Aciklama TEXT NOT NULL DEFAULT '',
+                   BaslangicTarihi TEXT NOT NULL,
+                   BitisTarihi TEXT NOT NULL,
+                   CHECK (BitisTarihi >= BaslangicTarihi)
+);
+
                 CREATE TABLE IF NOT EXISTS Odevler (
                     Id INTEGER PRIMARY KEY AUTOINCREMENT,
                     OgrenciId INTEGER NOT NULL REFERENCES Kullanicilar(Id),
@@ -51,7 +64,68 @@ namespace HomeworkTracker
                         VALUES ('ogrenci1', '1234', 'Ayşe Yılmaz', 'Ogrenci');
             ";
                 komut.ExecuteNonQuery();
+                OdevlerTablosunuGuncelle(baglanti);
             }
         }
+
+        private static bool OdevlerSutunVarMi(
+    SqliteConnection baglanti,
+    SqliteTransaction transaction,
+    string sutunAdi)
+        {
+            using (var komut = baglanti.CreateCommand())
+            {
+                komut.Transaction = transaction;
+                komut.CommandText = "PRAGMA table_info(Odevler);";
+
+                using (var okuyucu = komut.ExecuteReader())
+                {
+                    while (okuyucu.Read())
+                    {
+                        if (okuyucu.GetString(1) == sutunAdi)
+                            return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private static void OdevlerTablosunuGuncelle(
+    SqliteConnection baglanti)
+        {
+            using (var transaction = baglanti.BeginTransaction())
+            using (var komut = baglanti.CreateCommand())
+            {
+                komut.Transaction = transaction;
+
+                if (!OdevlerSutunVarMi(baglanti, transaction, "OdevTanimId"))
+                {
+                    komut.CommandText = @"
+                ALTER TABLE Odevler
+                ADD COLUMN OdevTanimId INTEGER
+                REFERENCES OdevTanimlari(Id);";
+
+                    komut.ExecuteNonQuery();
+                }
+
+                if (!OdevlerSutunVarMi(baglanti, transaction, "TeslimAciklamasi"))
+                {
+                    komut.CommandText = @"
+                ALTER TABLE Odevler
+                ADD COLUMN TeslimAciklamasi TEXT NOT NULL DEFAULT '';";
+
+                    komut.ExecuteNonQuery();
+                }
+
+                komut.CommandText = @"
+            CREATE UNIQUE INDEX IF NOT EXISTS UX_OdevTeslim
+            ON Odevler(OgrenciId, OdevTanimId);";
+
+                komut.ExecuteNonQuery();
+                transaction.Commit();
+            }
+        }
+
     }
 }
