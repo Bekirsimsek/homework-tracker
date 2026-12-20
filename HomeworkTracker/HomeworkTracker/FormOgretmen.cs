@@ -101,6 +101,9 @@ namespace HomeworkTracker
                         DataTable tablo = new DataTable();
                         tablo.Load(okuyucu);
 
+                        dgvOdevler.DataSource = null;
+                        dgvOdevler.Columns.Clear();
+
                         dgvOdevler.AutoGenerateColumns = true;
                         dgvOdevler.DataSource = tablo;
 
@@ -515,6 +518,9 @@ namespace HomeworkTracker
                     {
                         DataTable tablo = new DataTable();
                         tablo.Load(okuyucu);
+
+                        dgvTeslimler.DataSource = null;
+                        dgvTeslimler.Columns.Clear();
 
                         dgvTeslimler.AutoGenerateColumns = true;
                         dgvTeslimler.DataSource = tablo;
