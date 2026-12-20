@@ -1,4 +1,6 @@
 ﻿using System;
+using System.IO;
+using System.Diagnostics;
 using System.Globalization;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -15,6 +17,7 @@ namespace HomeworkTracker
     {
         private readonly int ogretmenId;
         private long? seciliOdevId;
+        private long? seciliTeslimId;
         public FormOgretmen(int id, string adSoyad)
         {
             InitializeComponent();
@@ -38,6 +41,21 @@ namespace HomeworkTracker
             btnOdevEkle.Click += btnOdevEkle_Click;
             btnOdevGuncelle.Click += btnOdevGuncelle_Click;
             btnOdevSil.Click += btnOdevSil_Click;
+            dgvTeslimler.SelectionChanged += TeslimSecimiDegisti;
+            TeslimleriListele();
+           
+
+            btnPuanKaydet.Click += btnPuanKaydet_Click;
+            btnPdfAc.Click += btnPdfAc_Click;
+            btnPdfIndir.Click += btnPdfIndir_Click;
+
+            tabOgretmen.SelectedIndexChanged += (sender, e) =>
+            {
+                if (tabOgretmen.SelectedTab == tabTeslimler)
+                {
+                    TeslimleriListele();
+                }
+            };
         }
 
         private void OdevleriListele()
@@ -454,6 +472,307 @@ namespace HomeworkTracker
             {
                 MessageBox.Show(
                     "Assignment could not be deleted: " + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+
+        private void TeslimleriListele()
+        {
+            try
+            {
+                using (var baglanti = Veritabani.BaglantiAc())
+                using (var komut = baglanti.CreateCommand())
+                {
+                    komut.CommandText = @"
+                SELECT
+                    t.Id AS SubmissionId,
+                    k.AdSoyad AS Student,
+                    o.Baslik AS Assignment,
+                    t.DosyaAdi AS [PDF File],
+                    t.YuklemeTarihi AS [Submitted At],
+                    t.TeslimAciklamasi AS SubmissionDescription,
+                    t.Puan AS Grade
+
+                FROM Odevler t
+
+                INNER JOIN OdevTanimlari o
+                    ON t.OdevTanimId = o.Id
+
+                INNER JOIN Kullanicilar k
+                    ON t.OgrenciId = k.Id
+
+                WHERE o.OgretmenId = @ogretmenId
+
+                ORDER BY t.YuklemeTarihi DESC;";
+
+                    komut.Parameters.AddWithValue(
+                        "@ogretmenId", ogretmenId);
+
+                    using (var okuyucu = komut.ExecuteReader())
+                    {
+                        DataTable tablo = new DataTable();
+                        tablo.Load(okuyucu);
+
+                        dgvTeslimler.AutoGenerateColumns = true;
+                        dgvTeslimler.DataSource = tablo;
+
+                        dgvTeslimler.Columns["SubmissionId"]
+                            .Visible = false;
+
+                        dgvTeslimler.Columns["SubmissionDescription"]
+                            .Visible = false;
+
+                        dgvTeslimler.Columns["Grade"]
+                            .DefaultCellStyle.NullValue = "Not Graded";
+
+                        dgvTeslimler.ClearSelection();
+                        TeslimSecimiDegisti(dgvTeslimler, EventArgs.Empty);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Submissions could not be loaded: " + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+        private void TeslimSecimiDegisti(object sender, EventArgs e)
+        {
+            seciliTeslimId = null;
+
+            txtTeslimDetayAciklama.Clear();
+            nudPuan.Value = 0;
+
+            btnPdfAc.Enabled = false;
+            btnPdfIndir.Enabled = false;
+            btnPuanKaydet.Enabled = false;
+            nudPuan.Enabled = false;
+
+            if (dgvTeslimler.SelectedRows.Count != 1)
+                return;
+
+            var satir = dgvTeslimler.SelectedRows[0]
+                .DataBoundItem as DataRowView;
+
+            if (satir == null)
+                return;
+
+            seciliTeslimId =
+                Convert.ToInt64(satir["SubmissionId"]);
+
+            txtTeslimDetayAciklama.Text =
+                Convert.ToString(satir["SubmissionDescription"]);
+
+            if (satir["Grade"] != DBNull.Value)
+            {
+                decimal puan = Convert.ToDecimal(satir["Grade"]);
+
+                if (puan >= nudPuan.Minimum &&
+                    puan <= nudPuan.Maximum)
+                {
+                    nudPuan.Value = puan;
+                }
+            }
+
+            nudPuan.Enabled = true;
+            btnPuanKaydet.Enabled = true;
+
+            btnPdfAc.Enabled = true;
+            btnPdfIndir.Enabled = true;
+        }
+
+        private void btnPuanKaydet_Click(object sender, EventArgs e)
+        {
+            if (!seciliTeslimId.HasValue)
+                return;
+
+            int puan = (int)nudPuan.Value;
+
+            try
+            {
+                using (var baglanti = Veritabani.BaglantiAc())
+                using (var komut = baglanti.CreateCommand())
+                {
+                    komut.CommandText = @"
+                UPDATE Odevler
+                SET Puan = @puan
+                WHERE Id = @teslimId
+                AND EXISTS
+                (
+                    SELECT 1
+                    FROM OdevTanimlari o
+                    WHERE o.Id = Odevler.OdevTanimId
+                    AND o.OgretmenId = @ogretmenId
+                );";
+
+                    komut.Parameters.AddWithValue(
+                        "@puan", puan);
+
+                    komut.Parameters.AddWithValue(
+                        "@teslimId", seciliTeslimId.Value);
+
+                    komut.Parameters.AddWithValue(
+                        "@ogretmenId", ogretmenId);
+
+                    if (komut.ExecuteNonQuery() != 1)
+                    {
+                        MessageBox.Show(
+                            "Grade could not be saved.",
+                            "Warning",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+
+                        return;
+                    }
+                }
+
+                TeslimleriListele();
+
+                MessageBox.Show(
+                    "Grade saved successfully.",
+                    "Success",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Grade could not be saved: " + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+
+        private byte[] TeslimPdfGetir(long teslimId, out string dosyaAdi)
+        {
+            using (var baglanti = Veritabani.BaglantiAc())
+            using (var komut = baglanti.CreateCommand())
+            {
+                komut.CommandText = @"
+            SELECT t.DosyaAdi, t.Dosya
+            FROM Odevler t
+            INNER JOIN OdevTanimlari o
+                ON t.OdevTanimId = o.Id
+            WHERE t.Id = @teslimId
+            AND o.OgretmenId = @ogretmenId;";
+
+                komut.Parameters.AddWithValue(
+                    "@teslimId", teslimId);
+
+                komut.Parameters.AddWithValue(
+                    "@ogretmenId", ogretmenId);
+
+                using (var okuyucu = komut.ExecuteReader())
+                {
+                    if (!okuyucu.Read())
+                    {
+                        throw new InvalidOperationException(
+                            "Submission could not be found.");
+                    }
+
+                    dosyaAdi = Path.GetFileName(
+                        Convert.ToString(okuyucu["DosyaAdi"]));
+
+                    byte[] dosya = okuyucu["Dosya"] as byte[];
+
+                    if (dosya == null ||
+                        dosya.Length < 5 ||
+                        Encoding.ASCII.GetString(dosya, 0, 5) != "%PDF-")
+                    {
+                        throw new InvalidDataException(
+                            "The stored file is not a valid PDF.");
+                    }
+
+                    return dosya;
+                }
+            }
+        }
+
+        private void btnPdfAc_Click(object sender, EventArgs e)
+        {
+            if (!seciliTeslimId.HasValue)
+                return;
+
+            try
+            {
+                string dosyaAdi;
+
+                byte[] dosya = TeslimPdfGetir(
+                    seciliTeslimId.Value, out dosyaAdi);
+
+                string geciciYol = Path.Combine(
+                    Path.GetTempPath(),
+                    "HomeworkTracker-PDF-" +
+                    Guid.NewGuid().ToString("N") + ".pdf");
+
+                File.WriteAllBytes(geciciYol, dosya);
+
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = geciciYol,
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "PDF could not be opened: " + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnPdfIndir_Click(object sender, EventArgs e)
+        {
+            if (!seciliTeslimId.HasValue)
+                return;
+
+            try
+            {
+                string dosyaAdi;
+
+                byte[] dosya = TeslimPdfGetir(
+                    seciliTeslimId.Value, out dosyaAdi);
+
+                using (SaveFileDialog pencere = new SaveFileDialog())
+                {
+                    pencere.Filter = "PDF Files (*.pdf)|*.pdf";
+                    pencere.DefaultExt = "pdf";
+                    pencere.AddExtension = true;
+                    pencere.OverwritePrompt = true;
+
+                    pencere.FileName =
+                        string.IsNullOrWhiteSpace(dosyaAdi)
+                        ? "Submission.pdf"
+                        : Path.GetFileNameWithoutExtension(dosyaAdi)
+                            + ".pdf";
+
+                    if (pencere.ShowDialog() != DialogResult.OK)
+                        return;
+
+                    File.WriteAllBytes(pencere.FileName, dosya);
+                }
+
+                MessageBox.Show(
+                    "PDF downloaded successfully.",
+                    "Success",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "PDF could not be downloaded: " + ex.Message,
                     "Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);

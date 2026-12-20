@@ -48,13 +48,32 @@
             this.btnOdevGuncelle = new System.Windows.Forms.Button();
             this.btnOdevSil = new System.Windows.Forms.Button();
             this.btnTemizle = new System.Windows.Forms.Button();
+            this.tlpTeslimler = new System.Windows.Forms.TableLayoutPanel();
+            this.grpTeslimListesi = new System.Windows.Forms.GroupBox();
+            this.grpTeslimDetay = new System.Windows.Forms.GroupBox();
+            this.dgvTeslimler = new System.Windows.Forms.DataGridView();
+            this.tlpTeslimDetay = new System.Windows.Forms.TableLayoutPanel();
+            this.lblTeslimAciklamasi = new System.Windows.Forms.Label();
+            this.txtTeslimDetayAciklama = new System.Windows.Forms.TextBox();
+            this.btnPdfAc = new System.Windows.Forms.Button();
+            this.btnPdfIndir = new System.Windows.Forms.Button();
+            this.lblPuan = new System.Windows.Forms.Label();
+            this.nudPuan = new System.Windows.Forms.NumericUpDown();
+            this.btnPuanKaydet = new System.Windows.Forms.Button();
             this.tlpOdevler.SuspendLayout();
             this.grpOdevListesi.SuspendLayout();
             this.grpOdevDuzenle.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvOdevler)).BeginInit();
             this.tabOgretmen.SuspendLayout();
             this.tabOdevler.SuspendLayout();
+            this.tabTeslimler.SuspendLayout();
             this.tlpOdevDetay.SuspendLayout();
+            this.tlpTeslimler.SuspendLayout();
+            this.grpTeslimListesi.SuspendLayout();
+            this.grpTeslimDetay.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvTeslimler)).BeginInit();
+            this.tlpTeslimDetay.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.nudPuan)).BeginInit();
             this.SuspendLayout();
             // 
             // tlpOdevler
@@ -137,10 +156,11 @@
             // 
             // tabTeslimler
             // 
+            this.tabTeslimler.Controls.Add(this.tlpTeslimler);
             this.tabTeslimler.Location = new System.Drawing.Point(4, 25);
             this.tabTeslimler.Name = "tabTeslimler";
             this.tabTeslimler.Padding = new System.Windows.Forms.Padding(3);
-            this.tabTeslimler.Size = new System.Drawing.Size(792, 421);
+            this.tabTeslimler.Size = new System.Drawing.Size(1074, 644);
             this.tabTeslimler.TabIndex = 1;
             this.tabTeslimler.Text = "Student Submissions";
             this.tabTeslimler.UseVisualStyleBackColor = true;
@@ -297,6 +317,165 @@
             this.btnTemizle.Text = "Clear";
             this.btnTemizle.UseVisualStyleBackColor = true;
             // 
+            // tlpTeslimler
+            // 
+            this.tlpTeslimler.ColumnCount = 1;
+            this.tlpTeslimler.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpTeslimler.Controls.Add(this.grpTeslimListesi, 0, 0);
+            this.tlpTeslimler.Controls.Add(this.grpTeslimDetay, 0, 1);
+            this.tlpTeslimler.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpTeslimler.Location = new System.Drawing.Point(3, 3);
+            this.tlpTeslimler.Name = "tlpTeslimler";
+            this.tlpTeslimler.RowCount = 2;
+            this.tlpTeslimler.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 65F));
+            this.tlpTeslimler.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 35F));
+            this.tlpTeslimler.Size = new System.Drawing.Size(1068, 638);
+            this.tlpTeslimler.TabIndex = 0;
+            // 
+            // grpTeslimListesi
+            // 
+            this.grpTeslimListesi.Controls.Add(this.dgvTeslimler);
+            this.grpTeslimListesi.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.grpTeslimListesi.Location = new System.Drawing.Point(3, 3);
+            this.grpTeslimListesi.Name = "grpTeslimListesi";
+            this.grpTeslimListesi.Size = new System.Drawing.Size(1062, 408);
+            this.grpTeslimListesi.TabIndex = 0;
+            this.grpTeslimListesi.TabStop = false;
+            this.grpTeslimListesi.Text = "Submission List";
+            // 
+            // grpTeslimDetay
+            // 
+            this.grpTeslimDetay.Controls.Add(this.tlpTeslimDetay);
+            this.grpTeslimDetay.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.grpTeslimDetay.Location = new System.Drawing.Point(3, 417);
+            this.grpTeslimDetay.Name = "grpTeslimDetay";
+            this.grpTeslimDetay.Size = new System.Drawing.Size(1062, 218);
+            this.grpTeslimDetay.TabIndex = 1;
+            this.grpTeslimDetay.TabStop = false;
+            this.grpTeslimDetay.Text = "Submission Details and Grading";
+            // 
+            // dgvTeslimler
+            // 
+            this.dgvTeslimler.AllowUserToAddRows = false;
+            this.dgvTeslimler.AllowUserToDeleteRows = false;
+            this.dgvTeslimler.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvTeslimler.BackgroundColor = System.Drawing.Color.White;
+            this.dgvTeslimler.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvTeslimler.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvTeslimler.Location = new System.Drawing.Point(3, 18);
+            this.dgvTeslimler.MultiSelect = false;
+            this.dgvTeslimler.Name = "dgvTeslimler";
+            this.dgvTeslimler.ReadOnly = true;
+            this.dgvTeslimler.RowHeadersVisible = false;
+            this.dgvTeslimler.RowHeadersWidth = 51;
+            this.dgvTeslimler.RowTemplate.Height = 24;
+            this.dgvTeslimler.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvTeslimler.Size = new System.Drawing.Size(1056, 387);
+            this.dgvTeslimler.TabIndex = 0;
+            // 
+            // tlpTeslimDetay
+            // 
+            this.tlpTeslimDetay.ColumnCount = 4;
+            this.tlpTeslimDetay.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpTeslimDetay.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpTeslimDetay.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpTeslimDetay.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpTeslimDetay.Controls.Add(this.lblTeslimAciklamasi, 0, 0);
+            this.tlpTeslimDetay.Controls.Add(this.txtTeslimDetayAciklama, 1, 0);
+            this.tlpTeslimDetay.Controls.Add(this.btnPdfAc, 0, 1);
+            this.tlpTeslimDetay.Controls.Add(this.btnPdfIndir, 2, 1);
+            this.tlpTeslimDetay.Controls.Add(this.lblPuan, 0, 2);
+            this.tlpTeslimDetay.Controls.Add(this.nudPuan, 1, 2);
+            this.tlpTeslimDetay.Controls.Add(this.btnPuanKaydet, 2, 2);
+            this.tlpTeslimDetay.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpTeslimDetay.Location = new System.Drawing.Point(3, 18);
+            this.tlpTeslimDetay.Name = "tlpTeslimDetay";
+            this.tlpTeslimDetay.RowCount = 3;
+            this.tlpTeslimDetay.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpTeslimDetay.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 35F));
+            this.tlpTeslimDetay.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 40F));
+            this.tlpTeslimDetay.Size = new System.Drawing.Size(1056, 197);
+            this.tlpTeslimDetay.TabIndex = 0;
+            // 
+            // lblTeslimAciklamasi
+            // 
+            this.lblTeslimAciklamasi.AutoSize = true;
+            this.lblTeslimAciklamasi.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblTeslimAciklamasi.Location = new System.Drawing.Point(3, 0);
+            this.lblTeslimAciklamasi.Name = "lblTeslimAciklamasi";
+            this.lblTeslimAciklamasi.Size = new System.Drawing.Size(258, 122);
+            this.lblTeslimAciklamasi.TabIndex = 0;
+            this.lblTeslimAciklamasi.Text = "Submission Description:";
+            this.lblTeslimAciklamasi.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // txtTeslimDetayAciklama
+            // 
+            this.tlpTeslimDetay.SetColumnSpan(this.txtTeslimDetayAciklama, 3);
+            this.txtTeslimDetayAciklama.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtTeslimDetayAciklama.Location = new System.Drawing.Point(267, 3);
+            this.txtTeslimDetayAciklama.Multiline = true;
+            this.txtTeslimDetayAciklama.Name = "txtTeslimDetayAciklama";
+            this.txtTeslimDetayAciklama.ReadOnly = true;
+            this.txtTeslimDetayAciklama.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
+            this.txtTeslimDetayAciklama.Size = new System.Drawing.Size(786, 116);
+            this.txtTeslimDetayAciklama.TabIndex = 1;
+            // 
+            // btnPdfAc
+            // 
+            this.tlpTeslimDetay.SetColumnSpan(this.btnPdfAc, 2);
+            this.btnPdfAc.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnPdfAc.Enabled = false;
+            this.btnPdfAc.Location = new System.Drawing.Point(3, 125);
+            this.btnPdfAc.Name = "btnPdfAc";
+            this.btnPdfAc.Size = new System.Drawing.Size(522, 29);
+            this.btnPdfAc.TabIndex = 2;
+            this.btnPdfAc.Text = "Open PDF";
+            this.btnPdfAc.UseVisualStyleBackColor = true;
+            // 
+            // btnPdfIndir
+            // 
+            this.tlpTeslimDetay.SetColumnSpan(this.btnPdfIndir, 2);
+            this.btnPdfIndir.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnPdfIndir.Enabled = false;
+            this.btnPdfIndir.Location = new System.Drawing.Point(531, 125);
+            this.btnPdfIndir.Name = "btnPdfIndir";
+            this.btnPdfIndir.Size = new System.Drawing.Size(522, 29);
+            this.btnPdfIndir.TabIndex = 3;
+            this.btnPdfIndir.Text = "Download PDF";
+            this.btnPdfIndir.UseVisualStyleBackColor = true;
+            // 
+            // lblPuan
+            // 
+            this.lblPuan.AutoSize = true;
+            this.lblPuan.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblPuan.Location = new System.Drawing.Point(3, 157);
+            this.lblPuan.Name = "lblPuan";
+            this.lblPuan.Size = new System.Drawing.Size(258, 40);
+            this.lblPuan.TabIndex = 4;
+            this.lblPuan.Text = "Grade (0-100):";
+            this.lblPuan.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // nudPuan
+            // 
+            this.nudPuan.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.nudPuan.Enabled = false;
+            this.nudPuan.Location = new System.Drawing.Point(267, 160);
+            this.nudPuan.Name = "nudPuan";
+            this.nudPuan.Size = new System.Drawing.Size(258, 22);
+            this.nudPuan.TabIndex = 5;
+            // 
+            // btnPuanKaydet
+            // 
+            this.tlpTeslimDetay.SetColumnSpan(this.btnPuanKaydet, 2);
+            this.btnPuanKaydet.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnPuanKaydet.Enabled = false;
+            this.btnPuanKaydet.Location = new System.Drawing.Point(531, 160);
+            this.btnPuanKaydet.Name = "btnPuanKaydet";
+            this.btnPuanKaydet.Size = new System.Drawing.Size(522, 34);
+            this.btnPuanKaydet.TabIndex = 6;
+            this.btnPuanKaydet.Text = "Save Grade";
+            this.btnPuanKaydet.UseVisualStyleBackColor = true;
+            // 
             // FormOgretmen
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
@@ -313,8 +492,16 @@
             ((System.ComponentModel.ISupportInitialize)(this.dgvOdevler)).EndInit();
             this.tabOgretmen.ResumeLayout(false);
             this.tabOdevler.ResumeLayout(false);
+            this.tabTeslimler.ResumeLayout(false);
             this.tlpOdevDetay.ResumeLayout(false);
             this.tlpOdevDetay.PerformLayout();
+            this.tlpTeslimler.ResumeLayout(false);
+            this.grpTeslimListesi.ResumeLayout(false);
+            this.grpTeslimDetay.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.dgvTeslimler)).EndInit();
+            this.tlpTeslimDetay.ResumeLayout(false);
+            this.tlpTeslimDetay.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.nudPuan)).EndInit();
             this.ResumeLayout(false);
 
         }
@@ -341,5 +528,17 @@
         private System.Windows.Forms.Button btnOdevGuncelle;
         private System.Windows.Forms.Button btnOdevSil;
         private System.Windows.Forms.Button btnTemizle;
+        private System.Windows.Forms.TableLayoutPanel tlpTeslimler;
+        private System.Windows.Forms.GroupBox grpTeslimListesi;
+        private System.Windows.Forms.GroupBox grpTeslimDetay;
+        private System.Windows.Forms.DataGridView dgvTeslimler;
+        private System.Windows.Forms.TableLayoutPanel tlpTeslimDetay;
+        private System.Windows.Forms.Label lblTeslimAciklamasi;
+        private System.Windows.Forms.TextBox txtTeslimDetayAciklama;
+        private System.Windows.Forms.Button btnPdfAc;
+        private System.Windows.Forms.Button btnPdfIndir;
+        private System.Windows.Forms.Label lblPuan;
+        private System.Windows.Forms.NumericUpDown nudPuan;
+        private System.Windows.Forms.Button btnPuanKaydet;
     }
 }
