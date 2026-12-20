@@ -29,25 +29,31 @@
         private void InitializeComponent()
         {
             this.tlpAna = new System.Windows.Forms.TableLayoutPanel();
-            this.grpAktifOdevler = new System.Windows.Forms.GroupBox();
-            this.grpSuresiDolanOdevler = new System.Windows.Forms.GroupBox();
-            this.grpOdevTeslim = new System.Windows.Forms.GroupBox();
+            this.tlpUst = new System.Windows.Forms.TableLayoutPanel();
+            this.lblHosgeldin = new MaterialSkin.Controls.MaterialLabel();
+            this.btnCikis = new MaterialSkin.Controls.MaterialButton();
+            this.kartAktif = new MaterialSkin.Controls.MaterialCard();
             this.dgvAktifOdevler = new System.Windows.Forms.DataGridView();
+            this.lblAktif = new MaterialSkin.Controls.MaterialLabel();
+            this.kartSuresiDolan = new MaterialSkin.Controls.MaterialCard();
             this.dgvSuresiDolanOdevler = new System.Windows.Forms.DataGridView();
+            this.lblSuresiDolan = new MaterialSkin.Controls.MaterialLabel();
+            this.kartTeslim = new MaterialSkin.Controls.MaterialCard();
             this.tlpTeslim = new System.Windows.Forms.TableLayoutPanel();
-            this.lblPdf = new System.Windows.Forms.Label();
-            this.txtPdfYolu = new System.Windows.Forms.TextBox();
-            this.btnDosyaSec = new System.Windows.Forms.Button();
-            this.lblAciklama = new System.Windows.Forms.Label();
-            this.txtTeslimAciklamasi = new System.Windows.Forms.TextBox();
-            this.btnOdevYukle = new System.Windows.Forms.Button();
+            this.txtPdfYolu = new MaterialSkin.Controls.MaterialTextBox2();
+            this.btnDosyaSec = new MaterialSkin.Controls.MaterialButton();
+            this.txtTeslimAciklamasi = new MaterialSkin.Controls.MaterialMultiLineTextBox2();
+            this.btnOdevYukle = new MaterialSkin.Controls.MaterialButton();
+            this.lblTeslim = new MaterialSkin.Controls.MaterialLabel();
             this.ofdPdf = new System.Windows.Forms.OpenFileDialog();
+            this.btnTeslimAc = new MaterialSkin.Controls.MaterialButton();
             this.tlpAna.SuspendLayout();
-            this.grpAktifOdevler.SuspendLayout();
-            this.grpSuresiDolanOdevler.SuspendLayout();
-            this.grpOdevTeslim.SuspendLayout();
+            this.tlpUst.SuspendLayout();
+            this.kartAktif.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvAktifOdevler)).BeginInit();
+            this.kartSuresiDolan.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvSuresiDolanOdevler)).BeginInit();
+            this.kartTeslim.SuspendLayout();
             this.tlpTeslim.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -55,205 +61,365 @@
             // 
             this.tlpAna.ColumnCount = 1;
             this.tlpAna.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tlpAna.Controls.Add(this.grpAktifOdevler, 0, 0);
-            this.tlpAna.Controls.Add(this.grpSuresiDolanOdevler, 0, 1);
-            this.tlpAna.Controls.Add(this.grpOdevTeslim, 0, 2);
+            this.tlpAna.Controls.Add(this.tlpUst, 0, 0);
+            this.tlpAna.Controls.Add(this.kartAktif, 0, 1);
+            this.tlpAna.Controls.Add(this.kartSuresiDolan, 0, 2);
+            this.tlpAna.Controls.Add(this.kartTeslim, 0, 3);
             this.tlpAna.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tlpAna.Location = new System.Drawing.Point(0, 0);
+            this.tlpAna.Location = new System.Drawing.Point(3, 64);
             this.tlpAna.Name = "tlpAna";
-            this.tlpAna.RowCount = 3;
-            this.tlpAna.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 35F));
-            this.tlpAna.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 35F));
-            this.tlpAna.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 30F));
-            this.tlpAna.Size = new System.Drawing.Size(1082, 673);
+            this.tlpAna.RowCount = 4;
+            this.tlpAna.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 56F));
+            this.tlpAna.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tlpAna.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tlpAna.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 210F));
+            this.tlpAna.Size = new System.Drawing.Size(994, 673);
             this.tlpAna.TabIndex = 0;
             // 
-            // grpAktifOdevler
+            // tlpUst
             // 
-            this.grpAktifOdevler.Controls.Add(this.dgvAktifOdevler);
-            this.grpAktifOdevler.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.grpAktifOdevler.Location = new System.Drawing.Point(3, 3);
-            this.grpAktifOdevler.Name = "grpAktifOdevler";
-            this.grpAktifOdevler.Size = new System.Drawing.Size(1076, 229);
-            this.grpAktifOdevler.TabIndex = 0;
-            this.grpAktifOdevler.TabStop = false;
-            this.grpAktifOdevler.Text = "Aktif Ödevler";
+            this.tlpUst.ColumnCount = 3;
+            this.tlpUst.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpUst.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 170F));
+            this.tlpUst.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 130F));
+            this.tlpUst.Controls.Add(this.lblHosgeldin, 0, 0);
+            this.tlpUst.Controls.Add(this.btnCikis, 2, 0);
+            this.tlpUst.Controls.Add(this.btnTeslimAc, 1, 0);
+            this.tlpUst.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpUst.Location = new System.Drawing.Point(16, 3);
+            this.tlpUst.Margin = new System.Windows.Forms.Padding(16, 3, 8, 3);
+            this.tlpUst.Name = "tlpUst";
+            this.tlpUst.RowCount = 1;
+            this.tlpUst.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpUst.Size = new System.Drawing.Size(970, 50);
+            this.tlpUst.TabIndex = 0;
             // 
-            // grpSuresiDolanOdevler
+            // lblHosgeldin
             // 
-            this.grpSuresiDolanOdevler.Controls.Add(this.dgvSuresiDolanOdevler);
-            this.grpSuresiDolanOdevler.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.grpSuresiDolanOdevler.Location = new System.Drawing.Point(3, 238);
-            this.grpSuresiDolanOdevler.Name = "grpSuresiDolanOdevler";
-            this.grpSuresiDolanOdevler.Size = new System.Drawing.Size(1076, 229);
-            this.grpSuresiDolanOdevler.TabIndex = 1;
-            this.grpSuresiDolanOdevler.TabStop = false;
-            this.grpSuresiDolanOdevler.Text = "Süresi Dolan Ödevler";
+            this.lblHosgeldin.Depth = 0;
+            this.lblHosgeldin.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblHosgeldin.Font = new System.Drawing.Font("Roboto Medium", 20F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
+            this.lblHosgeldin.FontType = MaterialSkin.MaterialSkinManager.fontType.H6;
+            this.lblHosgeldin.Location = new System.Drawing.Point(3, 0);
+            this.lblHosgeldin.MouseState = MaterialSkin.MouseState.HOVER;
+            this.lblHosgeldin.Name = "lblHosgeldin";
+            this.lblHosgeldin.Size = new System.Drawing.Size(664, 50);
+            this.lblHosgeldin.TabIndex = 0;
+            this.lblHosgeldin.Text = "Hoş geldin";
+            this.lblHosgeldin.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // grpOdevTeslim
+            // btnCikis
             // 
-            this.grpOdevTeslim.Controls.Add(this.tlpTeslim);
-            this.grpOdevTeslim.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.grpOdevTeslim.Location = new System.Drawing.Point(3, 473);
-            this.grpOdevTeslim.Name = "grpOdevTeslim";
-            this.grpOdevTeslim.Size = new System.Drawing.Size(1076, 197);
-            this.grpOdevTeslim.TabIndex = 2;
-            this.grpOdevTeslim.TabStop = false;
-            this.grpOdevTeslim.Text = "Ödev Teslimi";
+            this.btnCikis.AutoSize = false;
+            this.btnCikis.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.btnCikis.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            this.btnCikis.Depth = 0;
+            this.btnCikis.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnCikis.HighEmphasis = true;
+            this.btnCikis.Icon = null;
+            this.btnCikis.Location = new System.Drawing.Point(848, 6);
+            this.btnCikis.Margin = new System.Windows.Forms.Padding(8, 6, 0, 6);
+            this.btnCikis.MouseState = MaterialSkin.MouseState.HOVER;
+            this.btnCikis.Name = "btnCikis";
+            this.btnCikis.NoAccentTextColor = System.Drawing.Color.Empty;
+            this.btnCikis.Size = new System.Drawing.Size(122, 38);
+            this.btnCikis.TabIndex = 1;
+            this.btnCikis.Text = "Çıkış Yap";
+            this.btnCikis.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Outlined;
+            this.btnCikis.UseAccentColor = false;
+            this.btnCikis.UseVisualStyleBackColor = true;
+            this.btnCikis.Click += new System.EventHandler(this.btnCikis_Click);
+            // 
+            // kartAktif
+            // 
+            this.kartAktif.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.kartAktif.Controls.Add(this.dgvAktifOdevler);
+            this.kartAktif.Controls.Add(this.lblAktif);
+            this.kartAktif.Depth = 0;
+            this.kartAktif.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.kartAktif.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
+            this.kartAktif.Location = new System.Drawing.Point(8, 64);
+            this.kartAktif.Margin = new System.Windows.Forms.Padding(8);
+            this.kartAktif.MouseState = MaterialSkin.MouseState.HOVER;
+            this.kartAktif.Name = "kartAktif";
+            this.kartAktif.Padding = new System.Windows.Forms.Padding(16, 12, 16, 12);
+            this.kartAktif.Size = new System.Drawing.Size(978, 187);
+            this.kartAktif.TabIndex = 1;
             // 
             // dgvAktifOdevler
             // 
             this.dgvAktifOdevler.AllowUserToAddRows = false;
             this.dgvAktifOdevler.AllowUserToDeleteRows = false;
+            this.dgvAktifOdevler.AllowUserToResizeRows = false;
             this.dgvAktifOdevler.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvAktifOdevler.BackgroundColor = System.Drawing.Color.White;
-            this.dgvAktifOdevler.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvAktifOdevler.ColumnHeadersHeight = 29;
             this.dgvAktifOdevler.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dgvAktifOdevler.Location = new System.Drawing.Point(3, 19);
+            this.dgvAktifOdevler.Location = new System.Drawing.Point(16, 44);
             this.dgvAktifOdevler.MultiSelect = false;
             this.dgvAktifOdevler.Name = "dgvAktifOdevler";
             this.dgvAktifOdevler.ReadOnly = true;
             this.dgvAktifOdevler.RowHeadersVisible = false;
             this.dgvAktifOdevler.RowHeadersWidth = 51;
-            this.dgvAktifOdevler.RowTemplate.Height = 24;
             this.dgvAktifOdevler.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvAktifOdevler.Size = new System.Drawing.Size(1070, 207);
-            this.dgvAktifOdevler.TabIndex = 0;
+            this.dgvAktifOdevler.Size = new System.Drawing.Size(946, 131);
+            this.dgvAktifOdevler.TabIndex = 1;
+            // 
+            // lblAktif
+            // 
+            this.lblAktif.Depth = 0;
+            this.lblAktif.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblAktif.Font = new System.Drawing.Font("Roboto", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.lblAktif.FontType = MaterialSkin.MaterialSkinManager.fontType.Subtitle1;
+            this.lblAktif.Location = new System.Drawing.Point(16, 12);
+            this.lblAktif.MouseState = MaterialSkin.MouseState.HOVER;
+            this.lblAktif.Name = "lblAktif";
+            this.lblAktif.Size = new System.Drawing.Size(946, 32);
+            this.lblAktif.TabIndex = 0;
+            this.lblAktif.Text = "Aktif Ödevler";
+            // 
+            // kartSuresiDolan
+            // 
+            this.kartSuresiDolan.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.kartSuresiDolan.Controls.Add(this.dgvSuresiDolanOdevler);
+            this.kartSuresiDolan.Controls.Add(this.lblSuresiDolan);
+            this.kartSuresiDolan.Depth = 0;
+            this.kartSuresiDolan.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.kartSuresiDolan.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
+            this.kartSuresiDolan.Location = new System.Drawing.Point(8, 267);
+            this.kartSuresiDolan.Margin = new System.Windows.Forms.Padding(8);
+            this.kartSuresiDolan.MouseState = MaterialSkin.MouseState.HOVER;
+            this.kartSuresiDolan.Name = "kartSuresiDolan";
+            this.kartSuresiDolan.Padding = new System.Windows.Forms.Padding(16, 12, 16, 12);
+            this.kartSuresiDolan.Size = new System.Drawing.Size(978, 187);
+            this.kartSuresiDolan.TabIndex = 2;
             // 
             // dgvSuresiDolanOdevler
             // 
             this.dgvSuresiDolanOdevler.AllowUserToAddRows = false;
             this.dgvSuresiDolanOdevler.AllowUserToDeleteRows = false;
+            this.dgvSuresiDolanOdevler.AllowUserToResizeRows = false;
             this.dgvSuresiDolanOdevler.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvSuresiDolanOdevler.BackgroundColor = System.Drawing.Color.White;
-            this.dgvSuresiDolanOdevler.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvSuresiDolanOdevler.ColumnHeadersHeight = 29;
             this.dgvSuresiDolanOdevler.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dgvSuresiDolanOdevler.Location = new System.Drawing.Point(3, 19);
+            this.dgvSuresiDolanOdevler.Location = new System.Drawing.Point(16, 44);
             this.dgvSuresiDolanOdevler.MultiSelect = false;
             this.dgvSuresiDolanOdevler.Name = "dgvSuresiDolanOdevler";
             this.dgvSuresiDolanOdevler.ReadOnly = true;
             this.dgvSuresiDolanOdevler.RowHeadersVisible = false;
             this.dgvSuresiDolanOdevler.RowHeadersWidth = 51;
-            this.dgvSuresiDolanOdevler.RowTemplate.Height = 24;
             this.dgvSuresiDolanOdevler.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvSuresiDolanOdevler.Size = new System.Drawing.Size(1070, 207);
-            this.dgvSuresiDolanOdevler.TabIndex = 0;
+            this.dgvSuresiDolanOdevler.Size = new System.Drawing.Size(946, 131);
+            this.dgvSuresiDolanOdevler.TabIndex = 1;
+            // 
+            // lblSuresiDolan
+            // 
+            this.lblSuresiDolan.Depth = 0;
+            this.lblSuresiDolan.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblSuresiDolan.Font = new System.Drawing.Font("Roboto", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.lblSuresiDolan.FontType = MaterialSkin.MaterialSkinManager.fontType.Subtitle1;
+            this.lblSuresiDolan.Location = new System.Drawing.Point(16, 12);
+            this.lblSuresiDolan.MouseState = MaterialSkin.MouseState.HOVER;
+            this.lblSuresiDolan.Name = "lblSuresiDolan";
+            this.lblSuresiDolan.Size = new System.Drawing.Size(946, 32);
+            this.lblSuresiDolan.TabIndex = 0;
+            this.lblSuresiDolan.Text = "Süresi Dolan Ödevler";
+            // 
+            // kartTeslim
+            // 
+            this.kartTeslim.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.kartTeslim.Controls.Add(this.tlpTeslim);
+            this.kartTeslim.Controls.Add(this.lblTeslim);
+            this.kartTeslim.Depth = 0;
+            this.kartTeslim.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.kartTeslim.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
+            this.kartTeslim.Location = new System.Drawing.Point(8, 470);
+            this.kartTeslim.Margin = new System.Windows.Forms.Padding(8);
+            this.kartTeslim.MouseState = MaterialSkin.MouseState.HOVER;
+            this.kartTeslim.Name = "kartTeslim";
+            this.kartTeslim.Padding = new System.Windows.Forms.Padding(16, 12, 16, 12);
+            this.kartTeslim.Size = new System.Drawing.Size(978, 195);
+            this.kartTeslim.TabIndex = 3;
             // 
             // tlpTeslim
             // 
-            this.tlpTeslim.ColumnCount = 3;
-            this.tlpTeslim.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F));
-            this.tlpTeslim.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 60F));
-            this.tlpTeslim.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F));
-            this.tlpTeslim.Controls.Add(this.lblPdf, 0, 0);
-            this.tlpTeslim.Controls.Add(this.txtPdfYolu, 1, 0);
-            this.tlpTeslim.Controls.Add(this.btnDosyaSec, 2, 0);
-            this.tlpTeslim.Controls.Add(this.lblAciklama, 0, 1);
-            this.tlpTeslim.Controls.Add(this.txtTeslimAciklamasi, 1, 1);
-            this.tlpTeslim.Controls.Add(this.btnOdevYukle, 2, 2);
+            this.tlpTeslim.ColumnCount = 2;
+            this.tlpTeslim.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpTeslim.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 190F));
+            this.tlpTeslim.Controls.Add(this.txtPdfYolu, 0, 0);
+            this.tlpTeslim.Controls.Add(this.btnDosyaSec, 1, 0);
+            this.tlpTeslim.Controls.Add(this.txtTeslimAciklamasi, 0, 1);
+            this.tlpTeslim.Controls.Add(this.btnOdevYukle, 1, 1);
             this.tlpTeslim.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tlpTeslim.Location = new System.Drawing.Point(3, 19);
+            this.tlpTeslim.Location = new System.Drawing.Point(16, 44);
             this.tlpTeslim.Name = "tlpTeslim";
-            this.tlpTeslim.RowCount = 3;
-            this.tlpTeslim.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 35F));
+            this.tlpTeslim.RowCount = 2;
+            this.tlpTeslim.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 56F));
             this.tlpTeslim.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tlpTeslim.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 35F));
-            this.tlpTeslim.Size = new System.Drawing.Size(1070, 175);
-            this.tlpTeslim.TabIndex = 0;
-            // 
-            // lblPdf
-            // 
-            this.lblPdf.AutoSize = true;
-            this.lblPdf.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblPdf.Location = new System.Drawing.Point(3, 0);
-            this.lblPdf.Name = "lblPdf";
-            this.lblPdf.Size = new System.Drawing.Size(208, 35);
-            this.lblPdf.TabIndex = 0;
-            this.lblPdf.Text = "PDF Dosyası:";
-            this.lblPdf.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            
+            this.tlpTeslim.Size = new System.Drawing.Size(946, 139);
+            this.tlpTeslim.TabIndex = 1;
             // 
             // txtPdfYolu
             // 
+            this.txtPdfYolu.AnimateReadOnly = false;
+            this.txtPdfYolu.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
+            this.txtPdfYolu.CharacterCasing = System.Windows.Forms.CharacterCasing.Normal;
+            this.txtPdfYolu.Depth = 0;
             this.txtPdfYolu.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.txtPdfYolu.Location = new System.Drawing.Point(217, 3);
+            this.txtPdfYolu.Font = new System.Drawing.Font("Roboto", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtPdfYolu.HideSelection = true;
+            this.txtPdfYolu.Hint = "PDF Dosyası";
+            this.txtPdfYolu.LeadingIcon = null;
+            this.txtPdfYolu.Location = new System.Drawing.Point(0, 3);
+            this.txtPdfYolu.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
+            this.txtPdfYolu.MaxLength = 32767;
+            this.txtPdfYolu.MouseState = MaterialSkin.MouseState.OUT;
             this.txtPdfYolu.Name = "txtPdfYolu";
+            this.txtPdfYolu.PasswordChar = '\0';
+            this.txtPdfYolu.PrefixSuffixText = null;
             this.txtPdfYolu.ReadOnly = true;
-            this.txtPdfYolu.Size = new System.Drawing.Size(636, 23);
-            this.txtPdfYolu.TabIndex = 1;
+            this.txtPdfYolu.RightToLeft = System.Windows.Forms.RightToLeft.No;
+            this.txtPdfYolu.SelectedText = "";
+            this.txtPdfYolu.SelectionLength = 0;
+            this.txtPdfYolu.SelectionStart = 0;
+            this.txtPdfYolu.ShortcutsEnabled = true;
+            this.txtPdfYolu.Size = new System.Drawing.Size(756, 48);
+            this.txtPdfYolu.TabIndex = 0;
+            this.txtPdfYolu.TabStop = false;
+            this.txtPdfYolu.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
+            this.txtPdfYolu.TrailingIcon = null;
+            this.txtPdfYolu.UseSystemPasswordChar = false;
             // 
             // btnDosyaSec
             // 
+            this.btnDosyaSec.AutoSize = false;
+            this.btnDosyaSec.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.btnDosyaSec.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            this.btnDosyaSec.Depth = 0;
             this.btnDosyaSec.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.btnDosyaSec.Location = new System.Drawing.Point(859, 3);
+            this.btnDosyaSec.HighEmphasis = true;
+            this.btnDosyaSec.Icon = null;
+            this.btnDosyaSec.Location = new System.Drawing.Point(764, 6);
+            this.btnDosyaSec.Margin = new System.Windows.Forms.Padding(8, 6, 0, 6);
+            this.btnDosyaSec.MouseState = MaterialSkin.MouseState.HOVER;
             this.btnDosyaSec.Name = "btnDosyaSec";
-            this.btnDosyaSec.Size = new System.Drawing.Size(208, 29);
-            this.btnDosyaSec.TabIndex = 2;
+            this.btnDosyaSec.NoAccentTextColor = System.Drawing.Color.Empty;
+            this.btnDosyaSec.Size = new System.Drawing.Size(182, 44);
+            this.btnDosyaSec.TabIndex = 1;
             this.btnDosyaSec.Text = "PDF Seç";
+            this.btnDosyaSec.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Outlined;
+            this.btnDosyaSec.UseAccentColor = false;
             this.btnDosyaSec.UseVisualStyleBackColor = true;
             this.btnDosyaSec.Click += new System.EventHandler(this.btnDosyaSec_Click);
             // 
-            // lblAciklama
-            // 
-            this.lblAciklama.AutoSize = true;
-            this.lblAciklama.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblAciklama.Location = new System.Drawing.Point(3, 35);
-            this.lblAciklama.Name = "lblAciklama";
-            this.lblAciklama.Size = new System.Drawing.Size(208, 105);
-            this.lblAciklama.TabIndex = 3;
-            this.lblAciklama.Text = "Teslim Açıklaması:";
-            this.lblAciklama.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
             // txtTeslimAciklamasi
             // 
-            this.tlpTeslim.SetColumnSpan(this.txtTeslimAciklamasi, 2);
+            this.txtTeslimAciklamasi.AnimateReadOnly = false;
+            this.txtTeslimAciklamasi.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
+            this.txtTeslimAciklamasi.CharacterCasing = System.Windows.Forms.CharacterCasing.Normal;
+            this.txtTeslimAciklamasi.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtTeslimAciklamasi.Depth = 0;
             this.txtTeslimAciklamasi.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.txtTeslimAciklamasi.Location = new System.Drawing.Point(217, 38);
-            this.txtTeslimAciklamasi.Multiline = true;
+            this.txtTeslimAciklamasi.HideSelection = true;
+            this.txtTeslimAciklamasi.Hint = "Teslim Açıklaması";
+            this.txtTeslimAciklamasi.Location = new System.Drawing.Point(0, 59);
+            this.txtTeslimAciklamasi.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
+            this.txtTeslimAciklamasi.MaxLength = 32767;
+            this.txtTeslimAciklamasi.MouseState = MaterialSkin.MouseState.OUT;
             this.txtTeslimAciklamasi.Name = "txtTeslimAciklamasi";
+            this.txtTeslimAciklamasi.PasswordChar = '\0';
+            this.txtTeslimAciklamasi.ReadOnly = false;
             this.txtTeslimAciklamasi.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this.txtTeslimAciklamasi.Size = new System.Drawing.Size(850, 99);
-            this.txtTeslimAciklamasi.TabIndex = 4;
+            this.txtTeslimAciklamasi.SelectedText = "";
+            this.txtTeslimAciklamasi.SelectionLength = 0;
+            this.txtTeslimAciklamasi.SelectionStart = 0;
+            this.txtTeslimAciklamasi.ShortcutsEnabled = true;
+            this.txtTeslimAciklamasi.Size = new System.Drawing.Size(756, 77);
+            this.txtTeslimAciklamasi.TabIndex = 2;
+            this.txtTeslimAciklamasi.TabStop = false;
+            this.txtTeslimAciklamasi.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
+            this.txtTeslimAciklamasi.UseSystemPasswordChar = false;
             // 
             // btnOdevYukle
             // 
-            this.btnOdevYukle.BackColor = System.Drawing.Color.SteelBlue;
-            this.btnOdevYukle.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnOdevYukle.AutoSize = false;
+            this.btnOdevYukle.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.btnOdevYukle.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            this.btnOdevYukle.Depth = 0;
+            this.btnOdevYukle.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.btnOdevYukle.Enabled = false;
-            this.btnOdevYukle.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnOdevYukle.ForeColor = System.Drawing.Color.White;
-            this.btnOdevYukle.Location = new System.Drawing.Point(859, 143);
+            this.btnOdevYukle.HighEmphasis = true;
+            this.btnOdevYukle.Icon = null;
+            this.btnOdevYukle.Location = new System.Drawing.Point(764, 89);
+            this.btnOdevYukle.Margin = new System.Windows.Forms.Padding(8, 6, 0, 6);
+            this.btnOdevYukle.MouseState = MaterialSkin.MouseState.HOVER;
             this.btnOdevYukle.Name = "btnOdevYukle";
-            this.btnOdevYukle.Size = new System.Drawing.Size(208, 29);
-            this.btnOdevYukle.TabIndex = 5;
+            this.btnOdevYukle.NoAccentTextColor = System.Drawing.Color.Empty;
+            this.btnOdevYukle.Size = new System.Drawing.Size(182, 44);
+            this.btnOdevYukle.TabIndex = 3;
             this.btnOdevYukle.Text = "Ödevi Teslim Et";
-            this.btnOdevYukle.UseVisualStyleBackColor = false;
+            this.btnOdevYukle.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+            this.btnOdevYukle.UseAccentColor = false;
+            this.btnOdevYukle.UseVisualStyleBackColor = true;
+            // 
+            // lblTeslim
+            // 
+            this.lblTeslim.Depth = 0;
+            this.lblTeslim.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblTeslim.Font = new System.Drawing.Font("Roboto", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.lblTeslim.FontType = MaterialSkin.MaterialSkinManager.fontType.Subtitle1;
+            this.lblTeslim.Location = new System.Drawing.Point(16, 12);
+            this.lblTeslim.MouseState = MaterialSkin.MouseState.HOVER;
+            this.lblTeslim.Name = "lblTeslim";
+            this.lblTeslim.Size = new System.Drawing.Size(946, 32);
+            this.lblTeslim.TabIndex = 0;
+            this.lblTeslim.Text = "Ödev Teslimi";
             // 
             // ofdPdf
             // 
-            this.ofdPdf.FileName = "";
             this.ofdPdf.Filter = "PDF Dosyaları (*.pdf)|*.pdf";
-            this.ofdPdf.Title = "Ödev PDF'ini Seç";
+            this.ofdPdf.Title = "Ödev PDF\'ini Seç";
+            // 
+            // btnTeslimAc
+            // 
+            this.btnTeslimAc.AutoSize = false;
+            this.btnTeslimAc.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.btnTeslimAc.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            this.btnTeslimAc.Depth = 0;
+            this.btnTeslimAc.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnTeslimAc.HighEmphasis = true;
+            this.btnTeslimAc.Icon = null;
+            this.btnTeslimAc.Location = new System.Drawing.Point(674, 6);
+            this.btnTeslimAc.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
+            this.btnTeslimAc.MouseState = MaterialSkin.MouseState.HOVER;
+            this.btnTeslimAc.Name = "btnTeslimAc";
+            this.btnTeslimAc.NoAccentTextColor = System.Drawing.Color.Empty;
+            this.btnTeslimAc.Size = new System.Drawing.Size(162, 38);
+            this.btnTeslimAc.TabIndex = 2;
+            this.btnTeslimAc.Text = "Teslimimi Aç";
+            this.btnTeslimAc.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Outlined;
+            this.btnTeslimAc.UseAccentColor = false;
+            this.btnTeslimAc.UseVisualStyleBackColor = true;
+            this.btnTeslimAc.Click += new System.EventHandler(this.btnTeslimAc_Click);
             // 
             // FormOgrenci
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 17F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.WhiteSmoke;
-            this.ClientSize = new System.Drawing.Size(1082, 673);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
+            this.ClientSize = new System.Drawing.Size(1000, 740);
             this.Controls.Add(this.tlpAna);
-            this.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F);
-            this.MinimumSize = new System.Drawing.Size(900, 650);
+            this.MinimumSize = new System.Drawing.Size(860, 660);
             this.Name = "FormOgrenci";
-            this.Text = "FormOgrenci";
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+            this.Text = "Ödev Takip - Öğrenci";
             this.tlpAna.ResumeLayout(false);
-            this.grpAktifOdevler.ResumeLayout(false);
-            this.grpSuresiDolanOdevler.ResumeLayout(false);
-            this.grpOdevTeslim.ResumeLayout(false);
+            this.tlpUst.ResumeLayout(false);
+            this.kartAktif.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvAktifOdevler)).EndInit();
+            this.kartSuresiDolan.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvSuresiDolanOdevler)).EndInit();
+            this.kartTeslim.ResumeLayout(false);
             this.tlpTeslim.ResumeLayout(false);
-            this.tlpTeslim.PerformLayout();
             this.ResumeLayout(false);
 
         }
@@ -261,18 +427,23 @@
         #endregion
 
         private System.Windows.Forms.TableLayoutPanel tlpAna;
-        private System.Windows.Forms.GroupBox grpAktifOdevler;
-        private System.Windows.Forms.GroupBox grpSuresiDolanOdevler;
-        private System.Windows.Forms.GroupBox grpOdevTeslim;
+        private System.Windows.Forms.TableLayoutPanel tlpUst;
+        private MaterialSkin.Controls.MaterialLabel lblHosgeldin;
+        private MaterialSkin.Controls.MaterialButton btnCikis;
+        private MaterialSkin.Controls.MaterialCard kartAktif;
+        private MaterialSkin.Controls.MaterialLabel lblAktif;
         private System.Windows.Forms.DataGridView dgvAktifOdevler;
+        private MaterialSkin.Controls.MaterialCard kartSuresiDolan;
+        private MaterialSkin.Controls.MaterialLabel lblSuresiDolan;
         private System.Windows.Forms.DataGridView dgvSuresiDolanOdevler;
+        private MaterialSkin.Controls.MaterialCard kartTeslim;
+        private MaterialSkin.Controls.MaterialLabel lblTeslim;
         private System.Windows.Forms.TableLayoutPanel tlpTeslim;
-        private System.Windows.Forms.Label lblPdf;
-        private System.Windows.Forms.TextBox txtPdfYolu;
-        private System.Windows.Forms.Button btnDosyaSec;
-        private System.Windows.Forms.Label lblAciklama;
-        private System.Windows.Forms.TextBox txtTeslimAciklamasi;
-        private System.Windows.Forms.Button btnOdevYukle;
+        private MaterialSkin.Controls.MaterialTextBox2 txtPdfYolu;
+        private MaterialSkin.Controls.MaterialButton btnDosyaSec;
+        private MaterialSkin.Controls.MaterialMultiLineTextBox2 txtTeslimAciklamasi;
+        private MaterialSkin.Controls.MaterialButton btnOdevYukle;
         private System.Windows.Forms.OpenFileDialog ofdPdf;
+        private MaterialSkin.Controls.MaterialButton btnTeslimAc;
     }
 }

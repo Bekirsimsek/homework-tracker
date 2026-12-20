@@ -1,4 +1,6 @@
-﻿using Microsoft.Data.Sqlite;
+﻿using MaterialSkin;
+using MaterialSkin.Controls;
+using Microsoft.Data.Sqlite;
 using System.Globalization;
 using System.IO;
 using System;
@@ -13,7 +15,7 @@ using System.Windows.Forms;
 
 namespace HomeworkTracker
 {
-    public partial class FormOgrenci : Form
+    public partial class FormOgrenci : MaterialForm
     {
         private const long EnBuyukDosyaBoyutu = 10 * 1024 * 1024; // 10 MB
 
@@ -22,7 +24,16 @@ namespace HomeworkTracker
         {
             InitializeComponent();
             ogrenciId = id;
-            Text = "Hoş geldin, " + adSoyad;
+            lblHosgeldin.Text = "Hoş geldin, " + adSoyad;
+
+            // Renkleri giriş ekranı ayarladı, burada aynı tema kullanılıyor.
+            var tema = MaterialSkinManager.Instance;
+            tema.EnforceBackcolorOnAllComponents = false;
+            tema.AddFormToManage(this);
+            FormClosed += (sender, e) => tema.RemoveFormToManage(this);
+
+            TabloyuDuzenle(dgvAktifOdevler);
+            TabloyuDuzenle(dgvSuresiDolanOdevler);
 
             // Yapıcıda doldurulursa gizlenen Id sütunu yeniden görünebiliyor.
             Load += (sender, e) => OdevleriListele();
@@ -49,6 +60,53 @@ namespace HomeworkTracker
         }
 
 
+
+        private void TabloyuDuzenle(DataGridView tablo)
+        {
+            Color anaRenk = MaterialSkinManager.Instance.ColorScheme.PrimaryColor;
+
+            tablo.Font = new Font("Segoe UI", 10F);
+            tablo.BackgroundColor = Color.White;
+            tablo.BorderStyle = BorderStyle.None;
+            tablo.GridColor = Color.Gainsboro;
+            tablo.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            tablo.RowTemplate.Height = 34;
+
+            // Windows'un başlık stilini kapatmazsak kendi rengimiz görünmez.
+            tablo.EnableHeadersVisualStyles = false;
+            tablo.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+            tablo.ColumnHeadersHeightSizeMode =
+                DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            tablo.ColumnHeadersHeight = 36;
+            tablo.ColumnHeadersDefaultCellStyle.BackColor = anaRenk;
+            tablo.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            tablo.ColumnHeadersDefaultCellStyle.SelectionBackColor = anaRenk;
+
+            tablo.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
+            tablo.DefaultCellStyle.SelectionForeColor = Color.Black;
+
+            tablo.CellFormatting += DurumuRenklendir;
+        }
+
+        // "Durum" sütununu teslim edildiyse yeşil, edilmediyse kırmızı yazar.
+        private void DurumuRenklendir(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            var tablo = (DataGridView)sender;
+
+            if (tablo.Columns[e.ColumnIndex].Name != "Durum")
+                return;
+
+            bool teslimEdildi = Convert.ToString(e.Value) == "Teslim Edildi";
+            Color renk = teslimEdildi ? Color.Green : Color.Firebrick;
+
+            e.CellStyle.ForeColor = renk;
+            e.CellStyle.SelectionForeColor = renk;
+        }
+
+        private void btnCikis_Click(object sender, EventArgs e)
+        {
+            Close();
+        }
 
         private void btnDosyaSec_Click(object sender, EventArgs e)
         {
@@ -173,6 +231,20 @@ namespace HomeworkTracker
 
                 DataTable aktifOdevler = OdevleriGetir(true, simdi);
                 DataTable suresiDolanOdevler = OdevleriGetir(false, simdi);
+
+                aktifOdevler.Columns.Add("KalanSure");
+
+                foreach (DataRow satir in aktifOdevler.Rows)
+                {
+                    DateTime bitis = DateTime.ParseExact(
+                    satir["Son Teslim"].ToString(),
+                    "yyyy-MM-dd HH:mm:ss",
+                    CultureInfo.InvariantCulture);
+
+                    satir["KalanSure"] = KalanSureYaz(bitis);
+
+                }
+
 
                 dgvAktifOdevler.AutoGenerateColumns = true;
                 dgvSuresiDolanOdevler.AutoGenerateColumns = true;
@@ -376,5 +448,68 @@ namespace HomeworkTracker
             }
         }
 
+        private void btnTeslimAc_Click(object sender, EventArgs e)
+        {
+            DataGridViewRow satir = null;
+
+            if (dgvAktifOdevler.SelectedRows.Count == 1)
+            {
+                satir = dgvAktifOdevler.SelectedRows[0];
+
+            }
+            else if(dgvSuresiDolanOdevler.SelectedRows.Count == 1)
+            {
+                satir = dgvSuresiDolanOdevler.SelectedRows[0];
+            }
+            if (satir == null)
+            {
+                MessageBox.Show("Lütfen bir ödev seçin.", "Seçim Yapılmadı",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+            long odevId = Convert.ToInt64(satir.Cells["AssignmentId"].Value);
+            using(var baglanti = Veritabani.BaglantiAc())
+                using(var komut = baglanti.CreateCommand())
+            {
+                komut.CommandText = @"SELECT DosyaAdi, Dosya
+                          FROM Odevler
+                          WHERE OgrenciId = @ogrenciId
+                          AND OdevTanimId = @odevId";
+                komut.Parameters.AddWithValue("@odevId", odevId);
+                komut.Parameters.AddWithValue("@ogrenciId", ogrenciId);
+
+                using (var okuyucu = komut.ExecuteReader())
+                {
+                    if (!okuyucu.Read())
+                    {
+                       MessageBox.Show("Ödev dosyasını teslim etmediniz.", "Dosya Bulunamadı",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    string dosyaAdi = okuyucu.GetString(0);
+                    byte[] dosya = (byte[])okuyucu["Dosya"];
+
+                    PdfYardimci.Ac(dosyaAdi, dosya);
+                }
+            }
+        }
+
+        private string KalanSureYaz(DateTime bitis)
+        {
+            TimeSpan kalan = bitis - DateTime.Now;
+
+            if (kalan.TotalDays >= 1)
+                return $"{kalan.Days} gün kaldı";
+
+            else if (kalan.TotalHours >= 1)
+                return $"{(int)kalan.TotalHours} saat kaldı";
+            return $"{(int)kalan.TotalMinutes} dakika kaldı";
+
+
+
+        }
     }
 }
