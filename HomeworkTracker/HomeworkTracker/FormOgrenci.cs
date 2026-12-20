@@ -20,11 +20,13 @@ namespace HomeworkTracker
         private const long EnBuyukDosyaBoyutu = 10 * 1024 * 1024; // 10 MB
 
         private readonly int ogrenciId;
+        private readonly string adSoyad;
         public FormOgrenci(int id, string adSoyad)
         {
             InitializeComponent();
             ogrenciId = id;
-            lblHosgeldin.Text = "Hoş geldin, " + adSoyad;
+            this.adSoyad = adSoyad;
+            DiliUygula();
 
             // Renkleri giriş ekranı ayarladı, burada aynı tema kullanılıyor.
             var tema = MaterialSkinManager.Instance;
@@ -93,14 +95,61 @@ namespace HomeworkTracker
         {
             var tablo = (DataGridView)sender;
 
-            if (tablo.Columns[e.ColumnIndex].Name != "Durum")
+            string sutun = tablo.Columns[e.ColumnIndex].Name;
+
+            // Tablodaki veri Türkçe kalır, sadece ekranda görünen yazı çevrilir.
+            if (sutun == "Puan" && Convert.ToString(e.Value) == "Puanlanmadı")
+                e.Value = Dil.Sec("Puanlanmadı", "Not Graded");
+
+            if (sutun != "Durum")
                 return;
 
             bool teslimEdildi = Convert.ToString(e.Value) == "Teslim Edildi";
             Color renk = teslimEdildi ? Color.Green : Color.Firebrick;
 
+            e.Value = teslimEdildi
+                ? Dil.Sec("Teslim Edildi", "Submitted")
+                : Dil.Sec("Teslim Edilmedi", "Not Submitted");
+
             e.CellStyle.ForeColor = renk;
             e.CellStyle.SelectionForeColor = renk;
+        }
+
+        private void btnDil_Click(object sender, EventArgs e)
+        {
+            Dil.Degistir();
+            DiliUygula();
+            OdevleriListele(); // sütun adları ve kalan süre yenilensin
+        }
+
+        // Ekrandaki yazıları seçili dile göre yeniden yazar.
+        private void DiliUygula()
+        {
+            Text = Dil.Sec("Ödev Takip - Öğrenci", "Homework Tracker - Student");
+            lblHosgeldin.Text = Dil.Sec("Hoş geldin, ", "Welcome, ") + adSoyad;
+            lblAktif.Text = Dil.Sec("Aktif Ödevler", "Active Assignments");
+            lblSuresiDolan.Text = Dil.Sec("Süresi Dolan Ödevler", "Expired Assignments");
+            lblTeslim.Text = Dil.Sec("Ödev Teslimi", "Submit Assignment");
+            txtPdfYolu.Hint = Dil.Sec("PDF Dosyası", "PDF File");
+            txtTeslimAciklamasi.Hint = Dil.Sec("Teslim Açıklaması", "Submission Note");
+            btnDosyaSec.Text = Dil.Sec("PDF Seç", "Choose PDF");
+            btnOdevYukle.Text = Dil.Sec("Ödevi Teslim Et", "Submit");
+            btnTeslimAc.Text = Dil.Sec("Teslimimi Aç", "Open My File");
+            btnCikis.Text = Dil.Sec("Çıkış Yap", "Log Out");
+            ofdPdf.Title = Dil.Sec("Ödev PDF'ini Seç", "Choose Assignment PDF");
+            ofdPdf.Filter = Dil.Sec("PDF Dosyaları (*.pdf)|*.pdf", "PDF Files (*.pdf)|*.pdf");
+            btnDil.Text = Dil.ButonYazisi;
+            Invalidate(true);
+        }
+
+        private void SutunlariCevir(DataGridView tablo)
+        {
+            Dil.SutunBasligi(tablo, "Ödev", "Assignment");
+            Dil.SutunBasligi(tablo, "Açıklama", "Description");
+            Dil.SutunBasligi(tablo, "Başlangıç", "Start");
+            Dil.SutunBasligi(tablo, "Son Teslim", "Due Date");
+            Dil.SutunBasligi(tablo, "Durum", "Status");
+            Dil.SutunBasligi(tablo, "Puan", "Grade");
         }
 
         private void btnCikis_Click(object sender, EventArgs e)
@@ -122,8 +171,8 @@ namespace HomeworkTracker
                     txtPdfYolu.Clear();
 
                     MessageBox.Show(
-                        "PDF dosyası en fazla 10 MB olabilir.",
-                        "Dosya Çok Büyük",
+                        Dil.Sec("PDF dosyası en fazla 10 MB olabilir.", "The PDF file can be at most 10 MB."),
+                        Dil.Sec("Dosya Çok Büyük", "File Too Large"),
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
 
@@ -135,8 +184,8 @@ namespace HomeworkTracker
                     txtPdfYolu.Clear();
 
                     MessageBox.Show(
-                        "Lütfen geçerli bir PDF dosyası seçin.",
-                        "Geçersiz Dosya",
+                        Dil.Sec("Lütfen geçerli bir PDF dosyası seçin.", "Please select a valid PDF file."),
+                        Dil.Sec("Geçersiz Dosya", "Invalid File"),
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
 
@@ -150,8 +199,8 @@ namespace HomeworkTracker
                 txtPdfYolu.Clear();
 
                 MessageBox.Show(
-                    "Dosya okunamadı: " + ex.Message,
-                    "Hata",
+                    Dil.Sec("Dosya okunamadı: ", "File could not be read: ") + ex.Message,
+                    Dil.Sec("Hata", "Error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
@@ -255,14 +304,19 @@ namespace HomeworkTracker
                 dgvAktifOdevler.Columns["AssignmentId"].Visible = false;
                 dgvSuresiDolanOdevler.Columns["AssignmentId"].Visible = false;
 
+                SutunlariCevir(dgvAktifOdevler);
+                SutunlariCevir(dgvSuresiDolanOdevler);
+                dgvAktifOdevler.Columns["KalanSure"].HeaderText =
+                    Dil.Sec("Kalan Süre", "Time Left");
+
                 dgvAktifOdevler.ClearSelection();
                 dgvSuresiDolanOdevler.ClearSelection();
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "Ödevler yüklenemedi: " + ex.Message,
-                    "Hata",
+                    Dil.Sec("Ödevler yüklenemedi: ", "Assignments could not be loaded: ") + ex.Message,
+                    Dil.Sec("Hata", "Error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
@@ -391,8 +445,8 @@ namespace HomeworkTracker
                     txtPdfYolu.Clear();
 
                     MessageBox.Show(
-                        "PDF dosyası en fazla 10 MB olabilir.",
-                        "Dosya Çok Büyük",
+                        Dil.Sec("PDF dosyası en fazla 10 MB olabilir.", "The PDF file can be at most 10 MB."),
+                        Dil.Sec("Dosya Çok Büyük", "File Too Large"),
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
 
@@ -404,8 +458,8 @@ namespace HomeworkTracker
                     txtPdfYolu.Clear();
 
                     MessageBox.Show(
-                        "Lütfen geçerli bir PDF dosyası seçin.",
-                        "Geçersiz Dosya",
+                        Dil.Sec("Lütfen geçerli bir PDF dosyası seçin.", "Please select a valid PDF file."),
+                        Dil.Sec("Geçersiz Dosya", "Invalid File"),
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
 
@@ -417,8 +471,8 @@ namespace HomeworkTracker
                 if (!OdevTeslimEt(odevId, dosyaAdi, dosya, aciklama))
                 {
                     MessageBox.Show(
-                        "Ödev teslim edilemedi. Süresi dolmuş ya da daha önce teslim edilmiş olabilir.",
-                        "Teslim Edilemedi",
+                        Dil.Sec("Ödev teslim edilemedi. Süresi dolmuş ya da daha önce teslim edilmiş olabilir.", "The assignment could not be submitted. It may be expired or already submitted."),
+                        Dil.Sec("Teslim Edilemedi", "Submission Failed"),
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
 
@@ -433,16 +487,16 @@ namespace HomeworkTracker
                 TeslimButonunuGuncelle();
 
                 MessageBox.Show(
-                    "Ödev başarıyla teslim edildi.",
-                    "Başarılı",
+                    Dil.Sec("Ödev başarıyla teslim edildi.", "Assignment submitted successfully."),
+                    Dil.Sec("Başarılı", "Success"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "Teslim işlemi tamamlanamadı: " + ex.Message,
-                    "Hata",
+                    Dil.Sec("Teslim işlemi tamamlanamadı: ", "Submission could not be completed: ") + ex.Message,
+                    Dil.Sec("Hata", "Error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
@@ -463,7 +517,7 @@ namespace HomeworkTracker
             }
             if (satir == null)
             {
-                MessageBox.Show("Lütfen bir ödev seçin.", "Seçim Yapılmadı",
+                MessageBox.Show(Dil.Sec("Lütfen bir ödev seçin.", "Please select an assignment."), Dil.Sec("Seçim Yapılmadı", "Nothing Selected"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 return;
@@ -483,7 +537,7 @@ namespace HomeworkTracker
                 {
                     if (!okuyucu.Read())
                     {
-                       MessageBox.Show("Ödev dosyasını teslim etmediniz.", "Dosya Bulunamadı",
+                       MessageBox.Show(Dil.Sec("Ödev dosyasını teslim etmediniz.", "You have not submitted this assignment."), Dil.Sec("Dosya Bulunamadı", "File Not Found"),
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Warning);
                         return;
@@ -502,11 +556,11 @@ namespace HomeworkTracker
             TimeSpan kalan = bitis - DateTime.Now;
 
             if (kalan.TotalDays >= 1)
-                return $"{kalan.Days} gün kaldı";
+                return kalan.Days + Dil.Sec(" gün kaldı", " day(s) left");
 
             else if (kalan.TotalHours >= 1)
-                return $"{(int)kalan.TotalHours} saat kaldı";
-            return $"{(int)kalan.TotalMinutes} dakika kaldı";
+                return (int)kalan.TotalHours + Dil.Sec(" saat kaldı", " hour(s) left");
+            return (int)kalan.TotalMinutes + Dil.Sec(" dakika kaldı", " minute(s) left");
 
 
 

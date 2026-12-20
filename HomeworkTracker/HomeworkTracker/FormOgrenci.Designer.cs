@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            this.btnDil = new MaterialSkin.Controls.MaterialButton();
             this.tlpAna = new System.Windows.Forms.TableLayoutPanel();
             this.tlpUst = new System.Windows.Forms.TableLayoutPanel();
             this.lblHosgeldin = new MaterialSkin.Controls.MaterialLabel();
@@ -78,13 +79,15 @@
             // 
             // tlpUst
             // 
-            this.tlpUst.ColumnCount = 3;
+            this.tlpUst.ColumnCount = 4;
             this.tlpUst.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpUst.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 70F));
             this.tlpUst.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 170F));
             this.tlpUst.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 130F));
+            this.tlpUst.Controls.Add(this.btnDil, 1, 0);
             this.tlpUst.Controls.Add(this.lblHosgeldin, 0, 0);
-            this.tlpUst.Controls.Add(this.btnCikis, 2, 0);
-            this.tlpUst.Controls.Add(this.btnTeslimAc, 1, 0);
+            this.tlpUst.Controls.Add(this.btnCikis, 3, 0);
+            this.tlpUst.Controls.Add(this.btnTeslimAc, 2, 0);
             this.tlpUst.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tlpUst.Location = new System.Drawing.Point(16, 3);
             this.tlpUst.Margin = new System.Windows.Forms.Padding(16, 3, 8, 3);
@@ -403,6 +406,28 @@
             this.ofdPdf.Filter = "PDF Dosyaları (*.pdf)|*.pdf";
             this.ofdPdf.Title = "Ödev PDF\'ini Seç";
             // 
+            // btnDil
+            // 
+            this.btnDil.AutoSize = false;
+            this.btnDil.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.btnDil.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            this.btnDil.Depth = 0;
+            this.btnDil.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnDil.HighEmphasis = true;
+            this.btnDil.Icon = null;
+            this.btnDil.Location = new System.Drawing.Point(600, 6);
+            this.btnDil.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
+            this.btnDil.MouseState = MaterialSkin.MouseState.HOVER;
+            this.btnDil.Name = "btnDil";
+            this.btnDil.NoAccentTextColor = System.Drawing.Color.Empty;
+            this.btnDil.Size = new System.Drawing.Size(62, 38);
+            this.btnDil.TabIndex = 3;
+            this.btnDil.Text = "EN";
+            this.btnDil.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Outlined;
+            this.btnDil.UseAccentColor = false;
+            this.btnDil.UseVisualStyleBackColor = true;
+            this.btnDil.Click += new System.EventHandler(this.btnDil_Click);
+            // 
             // FormOgrenci
             // 
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
@@ -445,5 +470,6 @@
         private MaterialSkin.Controls.MaterialButton btnOdevYukle;
         private System.Windows.Forms.OpenFileDialog ofdPdf;
         private MaterialSkin.Controls.MaterialButton btnTeslimAc;
+        private MaterialSkin.Controls.MaterialButton btnDil;
     }
 }

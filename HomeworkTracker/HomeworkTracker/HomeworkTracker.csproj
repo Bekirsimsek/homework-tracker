@@ -47,11 +47,18 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Dil.cs" />
     <Compile Include="FormOgrenci.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="FormOgrenci.Designer.cs">
       <DependentUpon>FormOgrenci.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FormOgrenciler.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormOgrenciler.Designer.cs">
+      <DependentUpon>FormOgrenciler.cs</DependentUpon>
     </Compile>
     <Compile Include="FormOgretmen.cs">
       <SubType>Form</SubType>
@@ -74,6 +81,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="FormOgrenci.resx">
       <DependentUpon>FormOgrenci.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FormOgrenciler.resx">
+      <DependentUpon>FormOgrenciler.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="FormOgretmen.resx">
       <DependentUpon>FormOgretmen.cs</DependentUpon>

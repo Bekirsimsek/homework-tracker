@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            this.btnDil = new MaterialSkin.Controls.MaterialButton();
             this.kartGiris = new MaterialSkin.Controls.MaterialCard();
             this.lblBaslik = new MaterialSkin.Controls.MaterialLabel();
             this.lblAltBaslik = new MaterialSkin.Controls.MaterialLabel();
@@ -41,6 +42,7 @@
             // kartGiris
             // 
             this.kartGiris.BackColor = System.Drawing.Color.White;
+            this.kartGiris.Controls.Add(this.btnDil);
             this.kartGiris.Controls.Add(this.lblBaslik);
             this.kartGiris.Controls.Add(this.lblAltBaslik);
             this.kartGiris.Controls.Add(this.txtKullaniciAdi);
@@ -62,7 +64,7 @@
             this.lblBaslik.Location = new System.Drawing.Point(24, 26);
             this.lblBaslik.MouseState = MaterialSkin.MouseState.HOVER;
             this.lblBaslik.Name = "lblBaslik";
-            this.lblBaslik.Size = new System.Drawing.Size(312, 32);
+            this.lblBaslik.Size = new System.Drawing.Size(244, 32);
             this.lblBaslik.TabIndex = 4;
             this.lblBaslik.Text = "Hoş geldiniz";
             // 
@@ -142,6 +144,27 @@
             this.btnGiris.UseVisualStyleBackColor = true;
             this.btnGiris.Click += new System.EventHandler(this.btnGiris_Click);
             // 
+            // btnDil
+            // 
+            this.btnDil.AutoSize = false;
+            this.btnDil.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.btnDil.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            this.btnDil.Depth = 0;
+            this.btnDil.HighEmphasis = true;
+            this.btnDil.Icon = null;
+            this.btnDil.Location = new System.Drawing.Point(276, 22);
+            this.btnDil.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
+            this.btnDil.MouseState = MaterialSkin.MouseState.HOVER;
+            this.btnDil.Name = "btnDil";
+            this.btnDil.NoAccentTextColor = System.Drawing.Color.Empty;
+            this.btnDil.Size = new System.Drawing.Size(60, 36);
+            this.btnDil.TabIndex = 6;
+            this.btnDil.Text = "EN";
+            this.btnDil.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Outlined;
+            this.btnDil.UseAccentColor = false;
+            this.btnDil.UseVisualStyleBackColor = true;
+            this.btnDil.Click += new System.EventHandler(this.btnDil_Click);
+            // 
             // FormGiris
             // 
             this.AcceptButton = this.btnGiris;
@@ -167,5 +190,6 @@
         private MaterialSkin.Controls.MaterialTextBox2 txtSifre;
         private MaterialSkin.Controls.MaterialCheckbox chkSifreGoster;
         private MaterialSkin.Controls.MaterialButton btnGiris;
+        private MaterialSkin.Controls.MaterialButton btnDil;
     }
 }
