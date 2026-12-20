@@ -65,6 +65,29 @@ namespace HomeworkTracker
             ";
                 komut.ExecuteNonQuery();
                 OdevlerTablosunuGuncelle(baglanti);
+                OrnekOdevEkle(baglanti);
+            }
+        }
+
+        // Hiç ödev tanımı yoksa denemek için bir tane ekler.
+        private static void OrnekOdevEkle(SqliteConnection baglanti)
+        {
+            using (var komut = baglanti.CreateCommand())
+            {
+                komut.CommandText = @"
+                INSERT INTO OdevTanimlari
+                    (OgretmenId, Baslik, Aciklama, BaslangicTarihi, BitisTarihi)
+                SELECT
+                    Id,
+                    'Örnek Ödev',
+                    'Deneme için eklenmiştir',
+                    datetime('now', 'localtime'),
+                    datetime('now', 'localtime', '+30 days')
+                FROM Kullanicilar
+                WHERE KullaniciAdi = 'ogretmen1'
+                AND NOT EXISTS (SELECT 1 FROM OdevTanimlari);";
+
+                komut.ExecuteNonQuery();
             }
         }
 

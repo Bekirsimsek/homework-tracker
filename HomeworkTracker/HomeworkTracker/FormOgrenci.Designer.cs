@@ -77,7 +77,7 @@
             this.grpAktifOdevler.Size = new System.Drawing.Size(1076, 229);
             this.grpAktifOdevler.TabIndex = 0;
             this.grpAktifOdevler.TabStop = false;
-            this.grpAktifOdevler.Text = "Active Assignments";
+            this.grpAktifOdevler.Text = "Aktif Ödevler";
             // 
             // grpSuresiDolanOdevler
             // 
@@ -88,7 +88,7 @@
             this.grpSuresiDolanOdevler.Size = new System.Drawing.Size(1076, 229);
             this.grpSuresiDolanOdevler.TabIndex = 1;
             this.grpSuresiDolanOdevler.TabStop = false;
-            this.grpSuresiDolanOdevler.Text = "Expired Assignments";
+            this.grpSuresiDolanOdevler.Text = "Süresi Dolan Ödevler";
             // 
             // grpOdevTeslim
             // 
@@ -99,7 +99,7 @@
             this.grpOdevTeslim.Size = new System.Drawing.Size(1076, 197);
             this.grpOdevTeslim.TabIndex = 2;
             this.grpOdevTeslim.TabStop = false;
-            this.grpOdevTeslim.Text = "Assignment Submission";
+            this.grpOdevTeslim.Text = "Ödev Teslimi";
             // 
             // dgvAktifOdevler
             // 
@@ -169,7 +169,7 @@
             this.lblPdf.Name = "lblPdf";
             this.lblPdf.Size = new System.Drawing.Size(208, 35);
             this.lblPdf.TabIndex = 0;
-            this.lblPdf.Text = "PDF File:";
+            this.lblPdf.Text = "PDF Dosyası:";
             this.lblPdf.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             
             // 
@@ -189,7 +189,7 @@
             this.btnDosyaSec.Name = "btnDosyaSec";
             this.btnDosyaSec.Size = new System.Drawing.Size(208, 29);
             this.btnDosyaSec.TabIndex = 2;
-            this.btnDosyaSec.Text = "Browse PDF";
+            this.btnDosyaSec.Text = "PDF Seç";
             this.btnDosyaSec.UseVisualStyleBackColor = true;
             this.btnDosyaSec.Click += new System.EventHandler(this.btnDosyaSec_Click);
             // 
@@ -201,7 +201,7 @@
             this.lblAciklama.Name = "lblAciklama";
             this.lblAciklama.Size = new System.Drawing.Size(208, 105);
             this.lblAciklama.TabIndex = 3;
-            this.lblAciklama.Text = "Submission Description:";
+            this.lblAciklama.Text = "Teslim Açıklaması:";
             this.lblAciklama.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // txtTeslimAciklamasi
@@ -226,14 +226,14 @@
             this.btnOdevYukle.Name = "btnOdevYukle";
             this.btnOdevYukle.Size = new System.Drawing.Size(208, 29);
             this.btnOdevYukle.TabIndex = 5;
-            this.btnOdevYukle.Text = "Submit Assignment";
+            this.btnOdevYukle.Text = "Ödevi Teslim Et";
             this.btnOdevYukle.UseVisualStyleBackColor = false;
             // 
             // ofdPdf
             // 
-            this.ofdPdf.FileName = "openFileDialog1";
-            this.ofdPdf.Filter = "PDF Files (*.pdf)\\|*.pdf";
-            this.ofdPdf.Title = "Select Assignment PDF";
+            this.ofdPdf.FileName = "";
+            this.ofdPdf.Filter = "PDF Dosyaları (*.pdf)|*.pdf";
+            this.ofdPdf.Title = "Ödev PDF'ini Seç";
             // 
             // FormOgrenci
             // 

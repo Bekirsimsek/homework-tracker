@@ -52,18 +52,18 @@ namespace HomeworkTracker
                     adsoyad = okuyucu.GetString(1);
                     rol = okuyucu.GetString(2);                
                 }
-                Form acilacak;
-                if (rol == "Ogretmen")
-                    acilacak = new FormOgretmen();
-                else
-                    acilacak = new FormOgrenci(id, adsoyad);
-
-                txtSifre.Clear();
-                Hide();
-                acilacak.ShowDialog();
-                Show();
-
             }
+
+            Form acilacak;
+            if (rol == "Ogretmen")
+                acilacak = new FormOgretmen();
+            else
+                acilacak = new FormOgrenci(id, adsoyad);
+
+            txtSifre.Clear();
+            Hide();
+            acilacak.ShowDialog();
+            Show();
         }
     }
 }

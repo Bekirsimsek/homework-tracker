@@ -15,14 +15,17 @@ namespace HomeworkTracker
 {
     public partial class FormOgrenci : Form
     {
+        private const long EnBuyukDosyaBoyutu = 10 * 1024 * 1024; // 10 MB
+
         private readonly int ogrenciId;
         public FormOgrenci(int id, string adSoyad)
         {
             InitializeComponent();
             ogrenciId = id;
-            Text = "Welcome, " + adSoyad;
+            Text = "Hoş geldin, " + adSoyad;
 
-            OdevleriListele();
+            // Yapıcıda doldurulursa gizlenen Id sütunu yeniden görünebiliyor.
+            Load += (sender, e) => OdevleriListele();
 
             dgvAktifOdevler.SelectionChanged += AktifOdevSecimiDegisti;
 
@@ -56,13 +59,26 @@ namespace HomeworkTracker
 
             try
             {
+                if (new FileInfo(dosyaYolu).Length > EnBuyukDosyaBoyutu)
+                {
+                    txtPdfYolu.Clear();
+
+                    MessageBox.Show(
+                        "PDF dosyası en fazla 10 MB olabilir.",
+                        "Dosya Çok Büyük",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+
+                    return;
+                }
+
                 if (!PdfGecerliMi(dosyaYolu))
                 {
                     txtPdfYolu.Clear();
 
                     MessageBox.Show(
-                        "Please select a valid PDF file.",
-                        "Invalid File",
+                        "Lütfen geçerli bir PDF dosyası seçin.",
+                        "Geçersiz Dosya",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
 
@@ -76,8 +92,8 @@ namespace HomeworkTracker
                 txtPdfYolu.Clear();
 
                 MessageBox.Show(
-                    "File could not be read: " + ex.Message,
-                    "Error",
+                    "Dosya okunamadı: " + ex.Message,
+                    "Hata",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
@@ -105,20 +121,20 @@ namespace HomeworkTracker
                 komut.CommandText = @"
             SELECT
                 o.Id AS AssignmentId,
-                o.Baslik AS Assignment,
-                o.Aciklama AS Description,
-                o.BaslangicTarihi AS [Start Date],
-                o.BitisTarihi AS [Due Date],
+                o.Baslik AS [Ödev],
+                o.Aciklama AS [Açıklama],
+                o.BaslangicTarihi AS [Başlangıç],
+                o.BitisTarihi AS [Son Teslim],
 
                 CASE
-                    WHEN t.Id IS NULL THEN 'Not Submitted'
-                    ELSE 'Submitted'
-                END AS Status,
+                    WHEN t.Id IS NULL THEN 'Teslim Edilmedi'
+                    ELSE 'Teslim Edildi'
+                END AS Durum,
 
                 CASE
-                    WHEN t.Puan IS NULL THEN 'Not Graded'
+                    WHEN t.Puan IS NULL THEN 'Puanlanmadı'
                     ELSE CAST(t.Puan AS TEXT)
-                END AS Grade
+                END AS Puan
 
             FROM OdevTanimlari o
 
@@ -173,8 +189,8 @@ namespace HomeworkTracker
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "Assignments could not be loaded: " + ex.Message,
-                    "Error",
+                    "Ödevler yüklenemedi: " + ex.Message,
+                    "Hata",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
@@ -190,8 +206,8 @@ namespace HomeworkTracker
                 var satir = dgvAktifOdevler.SelectedRows[0];
 
                 uygunOdev =
-                    Convert.ToString(satir.Cells["Status"].Value)
-                    == "Not Submitted";
+                    Convert.ToString(satir.Cells["Durum"].Value)
+                    == "Teslim Edilmedi";
             }
 
             bool pdfSecildi =
@@ -298,13 +314,26 @@ namespace HomeworkTracker
                 string dosyaAdi = Path.GetFileName(dosyaYolu);
                 string aciklama = txtTeslimAciklamasi.Text.Trim();
 
+                if (new FileInfo(dosyaYolu).Length > EnBuyukDosyaBoyutu)
+                {
+                    txtPdfYolu.Clear();
+
+                    MessageBox.Show(
+                        "PDF dosyası en fazla 10 MB olabilir.",
+                        "Dosya Çok Büyük",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+
+                    return;
+                }
+
                 if (!PdfGecerliMi(dosyaYolu))
                 {
                     txtPdfYolu.Clear();
 
                     MessageBox.Show(
-                        "Please select a valid PDF file.",
-                        "Invalid File",
+                        "Lütfen geçerli bir PDF dosyası seçin.",
+                        "Geçersiz Dosya",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
 
@@ -316,8 +345,8 @@ namespace HomeworkTracker
                 if (!OdevTeslimEt(odevId, dosyaAdi, dosya, aciklama))
                 {
                     MessageBox.Show(
-                        "Submission failed. The assignment may be expired or already submitted.",
-                        "Submission Failed",
+                        "Ödev teslim edilemedi. Süresi dolmuş ya da daha önce teslim edilmiş olabilir.",
+                        "Teslim Edilemedi",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
 
@@ -332,16 +361,16 @@ namespace HomeworkTracker
                 TeslimButonunuGuncelle();
 
                 MessageBox.Show(
-                    "Assignment submitted successfully.",
-                    "Success",
+                    "Ödev başarıyla teslim edildi.",
+                    "Başarılı",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "Submission could not be completed: " + ex.Message,
-                    "Error",
+                    "Teslim işlemi tamamlanamadı: " + ex.Message,
+                    "Hata",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
