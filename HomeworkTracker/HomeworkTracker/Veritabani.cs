@@ -62,6 +62,9 @@ namespace HomeworkTracker
 
                 INSERT OR IGNORE INTO Kullanicilar (KullaniciAdi, Sifre, AdSoyad, Rol)
                         VALUES ('ogrenci1', '1234', 'Ayşe Yılmaz', 'Ogrenci');
+                
+                 INSERT OR IGNORE INTO Kullanicilar (KullaniciAdi, Sifre, AdSoyad, Rol)
+                        VALUES ('ogrenci2', '1234', 'Mehmet Yılmaz', 'Ogrenci');
             ";
                 komut.ExecuteNonQuery();
                 OdevlerTablosunuGuncelle(baglanti);

@@ -32,6 +32,7 @@
             this.tlpUst = new System.Windows.Forms.TableLayoutPanel();
             this.lblHosgeldin = new MaterialSkin.Controls.MaterialLabel();
             this.btnCikis = new MaterialSkin.Controls.MaterialButton();
+            this.btnTeslimAc = new MaterialSkin.Controls.MaterialButton();
             this.kartAktif = new MaterialSkin.Controls.MaterialCard();
             this.dgvAktifOdevler = new System.Windows.Forms.DataGridView();
             this.lblAktif = new MaterialSkin.Controls.MaterialLabel();
@@ -46,7 +47,6 @@
             this.btnOdevYukle = new MaterialSkin.Controls.MaterialButton();
             this.lblTeslim = new MaterialSkin.Controls.MaterialLabel();
             this.ofdPdf = new System.Windows.Forms.OpenFileDialog();
-            this.btnTeslimAc = new MaterialSkin.Controls.MaterialButton();
             this.tlpAna.SuspendLayout();
             this.tlpUst.SuspendLayout();
             this.kartAktif.SuspendLayout();
@@ -129,6 +129,28 @@
             this.btnCikis.UseAccentColor = false;
             this.btnCikis.UseVisualStyleBackColor = true;
             this.btnCikis.Click += new System.EventHandler(this.btnCikis_Click);
+            // 
+            // btnTeslimAc
+            // 
+            this.btnTeslimAc.AutoSize = false;
+            this.btnTeslimAc.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.btnTeslimAc.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            this.btnTeslimAc.Depth = 0;
+            this.btnTeslimAc.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnTeslimAc.HighEmphasis = true;
+            this.btnTeslimAc.Icon = null;
+            this.btnTeslimAc.Location = new System.Drawing.Point(674, 6);
+            this.btnTeslimAc.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
+            this.btnTeslimAc.MouseState = MaterialSkin.MouseState.HOVER;
+            this.btnTeslimAc.Name = "btnTeslimAc";
+            this.btnTeslimAc.NoAccentTextColor = System.Drawing.Color.Empty;
+            this.btnTeslimAc.Size = new System.Drawing.Size(162, 38);
+            this.btnTeslimAc.TabIndex = 2;
+            this.btnTeslimAc.Text = "Teslimimi Aç";
+            this.btnTeslimAc.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Outlined;
+            this.btnTeslimAc.UseAccentColor = false;
+            this.btnTeslimAc.UseVisualStyleBackColor = true;
+            this.btnTeslimAc.Click += new System.EventHandler(this.btnTeslimAc_Click);
             // 
             // kartAktif
             // 
@@ -380,28 +402,6 @@
             // 
             this.ofdPdf.Filter = "PDF Dosyaları (*.pdf)|*.pdf";
             this.ofdPdf.Title = "Ödev PDF\'ini Seç";
-            // 
-            // btnTeslimAc
-            // 
-            this.btnTeslimAc.AutoSize = false;
-            this.btnTeslimAc.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-            this.btnTeslimAc.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
-            this.btnTeslimAc.Depth = 0;
-            this.btnTeslimAc.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.btnTeslimAc.HighEmphasis = true;
-            this.btnTeslimAc.Icon = null;
-            this.btnTeslimAc.Location = new System.Drawing.Point(674, 6);
-            this.btnTeslimAc.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
-            this.btnTeslimAc.MouseState = MaterialSkin.MouseState.HOVER;
-            this.btnTeslimAc.Name = "btnTeslimAc";
-            this.btnTeslimAc.NoAccentTextColor = System.Drawing.Color.Empty;
-            this.btnTeslimAc.Size = new System.Drawing.Size(162, 38);
-            this.btnTeslimAc.TabIndex = 2;
-            this.btnTeslimAc.Text = "Teslimimi Aç";
-            this.btnTeslimAc.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Outlined;
-            this.btnTeslimAc.UseAccentColor = false;
-            this.btnTeslimAc.UseVisualStyleBackColor = true;
-            this.btnTeslimAc.Click += new System.EventHandler(this.btnTeslimAc_Click);
             // 
             // FormOgrenci
             // 
