@@ -97,7 +97,7 @@ namespace HomeworkTracker
             yanlisDeneme = 0;
             this.Hide();
             acilacak.ShowDialog();
-            
+            Show();
         }
     }
 }
