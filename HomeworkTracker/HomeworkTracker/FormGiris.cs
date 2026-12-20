@@ -56,7 +56,7 @@ namespace HomeworkTracker
 
             Form acilacak;
             if (rol == "Ogretmen")
-                acilacak = new FormOgretmen();
+                acilacak = new FormOgretmen(id, adsoyad);
             else
                 acilacak = new FormOgrenci(id, adsoyad);
 
