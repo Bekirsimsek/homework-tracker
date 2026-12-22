@@ -1,0 +1,551 @@
+﻿using System;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+using System.Windows.Forms.DataVisualization.Charting;
+using MaterialSkin;
+using MaterialSkin.Controls;
+
+namespace HomeworkTracker
+{
+    public partial class FormOgretmen
+    {
+        private TabPage tabAnalytics;
+        private Panel analyticsPanel;
+        private TableLayoutPanel analyticsLayout;
+
+        private readonly MaterialLabel[] analyticsTitles =
+            new MaterialLabel[7];
+
+        private readonly MaterialLabel[] summaryValues =
+            new MaterialLabel[4];
+
+        private Chart submissionChart;
+        private Chart averageGradeChart;
+        private Chart gradeDistributionChart;
+
+        private Color AnalyticsPrimaryColor
+        {
+            get
+            {
+                return MaterialSkinManager.Instance
+                    .ColorScheme.PrimaryColor;
+            }
+        }
+
+        private void InitializeAnalyticsTab()
+        {
+            tabAnalytics = new TabPage
+            {
+                Name = "tabAnalytics",
+                Text = "Analytics & Reports"
+            };
+
+            analyticsPanel = new Panel
+            {
+                Dock = DockStyle.Fill,
+                AutoScroll = true
+            };
+
+            analyticsLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                ColumnCount = 2,
+                RowCount = 3,
+                Height = 570,
+                Margin = new Padding(0)
+            };
+
+            analyticsLayout.ColumnStyles.Add(
+                new ColumnStyle(SizeType.Percent, 42));
+
+            analyticsLayout.ColumnStyles.Add(
+                new ColumnStyle(SizeType.Percent, 58));
+
+            analyticsLayout.RowStyles.Add(
+                new RowStyle(SizeType.Absolute, 90));
+
+            analyticsLayout.RowStyles.Add(
+                new RowStyle(SizeType.Absolute, 240));
+
+            analyticsLayout.RowStyles.Add(
+                new RowStyle(SizeType.Absolute, 240));
+
+            // Create the four summary cards.
+            var summaryLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 4,
+                RowCount = 1,
+                Margin = new Padding(0)
+            };
+
+            summaryLayout.RowStyles.Add(
+                new RowStyle(SizeType.Percent, 100));
+
+            for (int i = 0; i < 4; i++)
+            {
+                summaryLayout.ColumnStyles.Add(
+                    new ColumnStyle(SizeType.Percent, 25));
+
+                summaryValues[i] = new MaterialLabel
+                {
+                    Dock = DockStyle.Fill,
+                    AutoSize = false,
+                    FontType = MaterialSkinManager.fontType.H6,
+                    Text = "—"
+                };
+
+                MaterialCard card = CreateAnalyticsCard(
+                    summaryValues[i], i, 24);
+
+                card.Padding =
+                    new Padding(12, 6, 12, 6);
+
+                summaryLayout.Controls.Add(card, i, 0);
+            }
+
+            analyticsLayout.Controls.Add(summaryLayout, 0, 0);
+
+            analyticsLayout.SetColumnSpan(summaryLayout, 2);
+
+            // Create chart controls.
+            submissionChart = CreateChart();
+            averageGradeChart = CreateChart();
+            gradeDistributionChart = CreateChart();
+
+            MaterialCard submissionCard =
+                CreateAnalyticsCard(submissionChart, 4, 28);
+
+            MaterialCard distributionCard =
+                CreateAnalyticsCard(
+                    gradeDistributionChart, 5, 28);
+
+            MaterialCard averageCard =
+                CreateAnalyticsCard(
+                    averageGradeChart, 6, 28);
+
+            analyticsLayout.Controls.Add(
+                submissionCard, 0, 1);
+
+            analyticsLayout.Controls.Add(
+                distributionCard, 1, 1);
+
+            analyticsLayout.Controls.Add(
+                averageCard, 0, 2);
+
+            analyticsLayout.SetColumnSpan(averageCard, 2);
+
+            analyticsPanel.Controls.Add(analyticsLayout);
+
+            analyticsPanel.AutoScrollMinSize =
+                new Size(0, analyticsLayout.Height);
+
+            tabAnalytics.Controls.Add(analyticsPanel);
+
+            tabOgretmen.TabPages.Add(tabAnalytics);
+
+            // Refresh the report when the tab is selected.
+            tabOgretmen.SelectedIndexChanged += (sender, e) =>
+            {
+                if (tabOgretmen.SelectedTab == tabAnalytics)
+                {
+                    RefreshAnalytics();
+                }
+            };
+        }
+
+        private MaterialCard CreateAnalyticsCard(
+            Control content,
+            int titleIndex,
+            int titleHeight)
+        {
+            var card = new MaterialCard
+            {
+                Dock = DockStyle.Fill,
+                Margin = new Padding(8),
+                Padding = new Padding(12, 8, 12, 8)
+            };
+
+            analyticsTitles[titleIndex] = new MaterialLabel
+            {
+                Dock = DockStyle.Top,
+                Height = titleHeight,
+                AutoSize = false,
+
+                FontType =
+                    MaterialSkinManager.fontType.Subtitle1
+            };
+
+            card.Controls.Add(content);
+
+            card.Controls.Add(
+                analyticsTitles[titleIndex]);
+
+            return card;
+        }
+
+        private Chart CreateChart()
+        {
+            var chart = new Chart
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.White,
+                Palette = ChartColorPalette.None,
+                AntiAliasing = AntiAliasingStyles.All
+            };
+
+            var chartArea = new ChartArea("MainArea")
+            {
+                BackColor = Color.White
+            };
+
+            chartArea.AxisX.MajorGrid.Enabled = false;
+
+            chartArea.AxisX.Interval = 1;
+
+            chartArea.AxisX.LabelStyle.Font =
+                new Font("Segoe UI", 9);
+
+            chartArea.AxisY.LabelStyle.Font =
+                new Font("Segoe UI", 9);
+
+            chartArea.AxisY.Minimum = 0;
+
+            chartArea.AxisY.MajorGrid.LineColor =
+                Color.Gainsboro;
+
+            chartArea.AxisX.LineColor = Color.LightGray;
+
+            chartArea.AxisY.LineColor = Color.LightGray;
+
+            chart.ChartAreas.Add(chartArea);
+
+            return chart;
+        }
+
+        private void ApplyAnalyticsLanguage()
+        {
+            if (tabAnalytics == null)
+                return;
+
+            tabAnalytics.Text = Dil.Sec(
+                "Raporlar", "Analytics & Reports");
+
+            analyticsTitles[0].Text = Dil.Sec(
+                "Toplam Ödev", "Total Assignments");
+
+            analyticsTitles[1].Text = Dil.Sec(
+                "Toplam Teslim", "Total Submissions");
+
+            analyticsTitles[2].Text = Dil.Sec(
+                "Puan Bekleyen", "Ungraded");
+
+            analyticsTitles[3].Text = Dil.Sec(
+                "Puan Ortalaması", "Average Grade");
+
+            analyticsTitles[4].Text = Dil.Sec(
+                "Teslim Durumu", "Submission Status");
+
+            analyticsTitles[5].Text = Dil.Sec(
+                "Puan Dağılımı", "Grade Distribution");
+
+            analyticsTitles[6].Text = Dil.Sec(
+                "Ödevlere Göre Ortalama",
+                "Average Grade by Assignment");
+
+            secSekmeler.Invalidate();
+
+            if (tabOgretmen.SelectedTab == tabAnalytics)
+            {
+                RefreshAnalytics();
+            }
+        }
+
+        private void RefreshAnalytics()
+        {
+            try
+            {
+                TeacherReport report =
+                    ReportService.Load(ogretmenId);
+
+                summaryValues[0].Text =
+                    report.TotalAssignments.ToString();
+
+                summaryValues[1].Text =
+                    report.TotalSubmissions.ToString();
+
+                summaryValues[2].Text =
+                    report.UngradedSubmissions.ToString();
+
+                summaryValues[3].Text =
+                    report.AverageGrade.HasValue
+                    ? report.AverageGrade.Value.ToString("F1")
+                    : "—";
+
+                PopulateSubmissionChart(report);
+
+                PopulateGradeDistributionChart(report);
+
+                PopulateAverageGradeChart(report);
+            }
+            catch (Exception ex)
+            {
+                foreach (var value in summaryValues)
+                {
+                    value.Text = "—";
+                }
+
+                ClearChart(submissionChart);
+                ClearChart(gradeDistributionChart);
+                ClearChart(averageGradeChart);
+
+                MessageBox.Show(
+                    Dil.Sec(
+                        "Rapor yüklenemedi: ",
+                        "Report could not be loaded: ")
+                    + ex.Message,
+                    Dil.Sec("Hata", "Error"),
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+        private void ClearChart(Chart chart)
+        {
+            chart.Series.Clear();
+            chart.Titles.Clear();
+            chart.Legends.Clear();
+        }
+
+        private void ShowEmptyChart(Chart chart)
+        {
+            chart.ChartAreas[0].AxisX.Enabled =
+                AxisEnabled.False;
+
+            chart.ChartAreas[0].AxisY.Enabled =
+                AxisEnabled.False;
+
+            chart.Titles.Add(new Title
+            {
+                Text = Dil.Sec(
+                    "Görüntülenecek veri yok",
+                    "No data available"),
+
+                ForeColor = Color.Gray,
+
+                Font = new Font("Segoe UI", 10)
+            });
+        }
+
+        private void PopulateSubmissionChart(TeacherReport report)
+        {
+            ClearChart(submissionChart);
+
+            if (report.ExpectedSubmissions == 0)
+            {
+                ShowEmptyChart(submissionChart);
+                return;
+            }
+
+            submissionChart.ChartAreas[0].AxisX.Enabled =
+                AxisEnabled.Auto;
+
+            submissionChart.ChartAreas[0].AxisY.Enabled =
+                AxisEnabled.Auto;
+
+            submissionChart.Legends.Add(
+                new Legend("SubmissionStatus")
+                {
+                    Docking = Docking.Bottom,
+                    Alignment = StringAlignment.Center,
+                    Font = new Font("Segoe UI", 9)
+                });
+
+            var series = new Series("Submissions")
+            {
+                ChartType = SeriesChartType.Doughnut,
+                Legend = "SubmissionStatus",
+                ChartArea = "MainArea",
+                IsValueShownAsLabel = false
+            };
+
+            double total = (double)report.TotalSubmissions
+                           + report.MissingSubmissions;
+
+            string submittedText =
+                Dil.Sec("Teslim Edildi", "Submitted");
+
+            string missingText =
+                Dil.Sec("Teslim Edilmedi", "Not Submitted");
+
+            int submittedIndex = series.Points.AddXY(
+                submittedText, report.TotalSubmissions);
+
+            int missingIndex = series.Points.AddXY(
+                missingText, report.MissingSubmissions);
+
+            var submittedPoint = series.Points[submittedIndex];
+            var missingPoint = series.Points[missingIndex];
+
+            submittedPoint.Color = Color.SeaGreen;
+            missingPoint.Color = Color.Firebrick;
+
+            submittedPoint.LegendText =
+                $"{submittedText} ({report.TotalSubmissions})";
+
+            missingPoint.LegendText =
+                $"{missingText} ({report.MissingSubmissions})";
+
+            submittedPoint.LabelForeColor = Color.White;
+            missingPoint.LabelForeColor = Color.White;
+            submittedPoint.Label = " ";
+            missingPoint.Label = " ";
+
+            if (report.TotalSubmissions > 0 && total > 0)
+            {
+                submittedPoint.Label =
+                    (report.TotalSubmissions / total).ToString("P0");
+            }
+
+            if (report.MissingSubmissions > 0 && total > 0)
+            {
+                missingPoint.Label =
+                    (report.MissingSubmissions / total).ToString("P0");
+            }
+
+            submittedPoint.ToolTip = submittedPoint.LegendText;
+            missingPoint.ToolTip = missingPoint.LegendText;
+
+            submissionChart.Series.Add(series);
+        }
+
+        private void PopulateGradeDistributionChart(
+            TeacherReport report)
+        {
+            ClearChart(gradeDistributionChart);
+
+            if (report.GradedSubmissions == 0)
+            {
+                ShowEmptyChart(gradeDistributionChart);
+                return;
+            }
+
+            gradeDistributionChart.ChartAreas[0].AxisX.Enabled =
+                AxisEnabled.True;
+
+            gradeDistributionChart.ChartAreas[0].AxisY.Enabled =
+                AxisEnabled.True;
+
+            double maxCount = report.GradeDistribution.Max();
+
+            double interval = Math.Max(
+                1, Math.Ceiling(maxCount / 5.0));
+
+            gradeDistributionChart.ChartAreas[0].AxisY.Interval =
+                interval;
+
+            gradeDistributionChart.ChartAreas[0].AxisY.Maximum =
+                Math.Ceiling(maxCount / interval) * interval + interval;
+
+            var series = new Series("GradeDistribution")
+            {
+                ChartType = SeriesChartType.Column,
+
+                ChartArea = "MainArea",
+
+                Color = AnalyticsPrimaryColor,
+
+                IsValueShownAsLabel = true
+            };
+
+            string[] gradeRanges =
+            {
+                "0-49",
+                "50-59",
+                "60-69",
+                "70-79",
+                "80-89",
+                "90-100"
+            };
+
+            for (int i = 0; i < gradeRanges.Length; i++)
+            {
+                series.Points.AddXY(
+                    gradeRanges[i],
+                    report.GradeDistribution[i]);
+            }
+
+            gradeDistributionChart.Series.Add(series);
+        }
+
+        private void PopulateAverageGradeChart(
+            TeacherReport report)
+        {
+            ClearChart(averageGradeChart);
+
+            var gradedAssignments = report.Assignments
+                .Where(a => a.AverageGrade.HasValue)
+                .ToList();
+
+            int chartHeight = Math.Max(
+                240,
+                85 + gradedAssignments.Count * 30);
+
+            analyticsLayout.RowStyles[2].Height =
+                chartHeight;
+
+            analyticsLayout.Height = 330 + chartHeight;
+
+            analyticsPanel.AutoScrollMinSize =
+                new Size(0, analyticsLayout.Height);
+
+            if (gradedAssignments.Count == 0)
+            {
+                ShowEmptyChart(averageGradeChart);
+                return;
+            }
+
+            averageGradeChart.ChartAreas[0].AxisX.Enabled =
+                AxisEnabled.True;
+
+            averageGradeChart.ChartAreas[0].AxisY.Enabled =
+                AxisEnabled.True;
+
+            averageGradeChart.ChartAreas[0].AxisY.Maximum =
+                100;
+
+            averageGradeChart.ChartAreas[0].AxisY.Interval =
+                20;
+
+            var series = new Series("AverageGrade")
+            {
+                ChartType = SeriesChartType.Bar,
+
+                ChartArea = "MainArea",
+
+                Color = AnalyticsPrimaryColor,
+
+                IsValueShownAsLabel = true,
+
+                LabelFormat = "0.0"
+            };
+
+            foreach (var assignment in gradedAssignments)
+            {
+                string title = assignment.Title.Length > 28
+                    ? assignment.Title.Substring(0, 28) + "..."
+                    : assignment.Title;
+
+                int index = series.Points.AddXY(
+                    title, assignment.AverageGrade.Value);
+
+                series.Points[index].ToolTip =
+                    assignment.Title + ": " +
+                    assignment.AverageGrade.Value.ToString("F1");
+            }
+
+            averageGradeChart.Series.Add(series);
+        }
+    }
+}

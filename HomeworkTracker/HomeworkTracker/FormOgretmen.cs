@@ -27,6 +27,9 @@ namespace HomeworkTracker
 
             ogretmenId = id;
             this.adSoyad = adSoyad;
+
+            InitializeAnalyticsTab();
+
             DiliUygula();
 
             // Renkleri giriş ekranı ayarladı, burada aynı tema kullanılıyor.
@@ -165,6 +168,8 @@ namespace HomeworkTracker
             btnDil.Text = Dil.ButonYazisi;
 
             OdevSutunlariniCevir();
+            ApplyAnalyticsLanguage();
+
             Invalidate(true);
         }
 

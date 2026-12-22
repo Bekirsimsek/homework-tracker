@@ -36,6 +36,7 @@
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Numerics" />
+    <Reference Include="System.Windows.Forms.DataVisualization" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -66,7 +67,11 @@
     <Compile Include="FormOgretmen.Designer.cs">
       <DependentUpon>FormOgretmen.cs</DependentUpon>
     </Compile>
+    <Compile Include="FormOgretmen.Analytics.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="PdfYardimci.cs" />
+    <Compile Include="ReportService.cs" />
     <Compile Include="Veritabani.cs" />
     <Compile Include="FormGiris.cs">
       <SubType>Form</SubType>
