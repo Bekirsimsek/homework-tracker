@@ -48,6 +48,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="ClassMigration.cs" />
+    <Compile Include="ClassService.cs" />
     <Compile Include="Dil.cs" />
     <Compile Include="FormOgrenci.cs">
       <SubType>Form</SubType>
@@ -61,15 +63,24 @@
     <Compile Include="FormOgrenciler.Designer.cs">
       <DependentUpon>FormOgrenciler.cs</DependentUpon>
     </Compile>
+	  <Compile Include="FormOgretmen.AssignmentClasses.cs">
+		  <DependentUpon>FormOgretmen.cs</DependentUpon>
+		  <SubType>Code</SubType>
+	  </Compile>
+	  <Compile Include="FormOgretmen.Classes.cs">
+		  <DependentUpon>FormOgretmen.cs</DependentUpon>
+		  <SubType>Code</SubType>
+	  </Compile>
     <Compile Include="FormOgretmen.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="FormOgretmen.Designer.cs">
       <DependentUpon>FormOgretmen.cs</DependentUpon>
     </Compile>
-    <Compile Include="FormOgretmen.Analytics.cs">
-      <SubType>Form</SubType>
-    </Compile>
+	  <Compile Include="FormOgretmen.Analytics.cs">
+		  <DependentUpon>FormOgretmen.cs</DependentUpon>
+		  <SubType>Code</SubType>
+	  </Compile>
     <Compile Include="PdfYardimci.cs" />
     <Compile Include="ReportService.cs" />
     <Compile Include="Veritabani.cs" />

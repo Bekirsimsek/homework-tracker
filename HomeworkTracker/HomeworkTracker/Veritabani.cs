@@ -28,6 +28,15 @@ namespace HomeworkTracker
             using (var komut = baglanti.CreateCommand())
             {
                 komut.CommandText = @"
+                 SELECT COUNT(*)
+                 FROM sqlite_master
+                 WHERE type = 'table'
+                 AND name = 'OdevTanimlari';";
+
+                bool isNewDatabase =
+                    Convert.ToInt64(komut.ExecuteScalar()) == 0;
+
+                komut.CommandText = @"
                 CREATE TABLE IF NOT EXISTS Kullanicilar (
                     Id INTEGER PRIMARY KEY AUTOINCREMENT,
                     KullaniciAdi TEXT NOT NULL UNIQUE,
@@ -67,8 +76,15 @@ namespace HomeworkTracker
                         VALUES ('ogrenci2', '1234', 'Mehmet Yılmaz', 'Ogrenci');
             ";
                 komut.ExecuteNonQuery();
+
                 OdevlerTablosunuGuncelle(baglanti);
-                OrnekOdevEkle(baglanti);
+
+                if (isNewDatabase)
+                {
+                    OrnekOdevEkle(baglanti);
+                }
+
+                ClassMigration.Apply(baglanti);
             }
         }
 

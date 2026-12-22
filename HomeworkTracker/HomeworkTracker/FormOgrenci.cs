@@ -145,11 +145,22 @@ namespace HomeworkTracker
         private void SutunlariCevir(DataGridView tablo)
         {
             Dil.SutunBasligi(tablo, "Ödev", "Assignment");
+
             Dil.SutunBasligi(tablo, "Açıklama", "Description");
+
             Dil.SutunBasligi(tablo, "Başlangıç", "Start");
+
             Dil.SutunBasligi(tablo, "Son Teslim", "Due Date");
+
             Dil.SutunBasligi(tablo, "Durum", "Status");
+
             Dil.SutunBasligi(tablo, "Puan", "Grade");
+
+            if (tablo.Columns.Contains("ClassName"))
+            {
+                tablo.Columns["ClassName"].HeaderText =
+                    Dil.Sec("Sınıf", "Class");
+            }
         }
 
         private void btnCikis_Click(object sender, EventArgs e)
@@ -226,42 +237,64 @@ namespace HomeworkTracker
             using (var komut = baglanti.CreateCommand())
             {
                 komut.CommandText = @"
+
             SELECT
                 o.Id AS AssignmentId,
+                c.Name AS ClassName,
                 o.Baslik AS [Ödev],
                 o.Aciklama AS [Açıklama],
                 o.BaslangicTarihi AS [Başlangıç],
                 o.BitisTarihi AS [Son Teslim],
 
                 CASE
-                    WHEN t.Id IS NULL THEN 'Teslim Edilmedi'
+                    WHEN t.Id IS NULL
+                        THEN 'Teslim Edilmedi'
                     ELSE 'Teslim Edildi'
                 END AS Durum,
 
                 CASE
-                    WHEN t.Puan IS NULL THEN 'Puanlanmadı'
+                    WHEN t.Puan IS NULL
+                        THEN 'Puanlanmadı'
                     ELSE CAST(t.Puan AS TEXT)
                 END AS Puan
 
             FROM OdevTanimlari o
 
+            INNER JOIN Classes c
+                ON c.Id = o.ClassId
+                AND c.TeacherId = o.OgretmenId
+
+            INNER JOIN ClassStudents m
+                ON m.ClassId = c.Id
+                AND m.StudentId = @ogrenciId
+
             LEFT JOIN Odevler t
                 ON t.OdevTanimId = o.Id
                 AND t.OgrenciId = @ogrenciId
 
+            WHERE (
+                m.JoinedAt <= o.BitisTarihi
+                OR t.Id IS NOT NULL
+            )
+
         " + (aktif
-                    ? @"WHERE o.BaslangicTarihi <= @simdi
+                    ? @"AND o.BaslangicTarihi <= @simdi
                 AND o.BitisTarihi >= @simdi"
-                    : @"WHERE o.BitisTarihi < @simdi")
+
+                    : @"AND o.BitisTarihi < @simdi")
 
                 + " ORDER BY o.BitisTarihi;";
 
-                komut.Parameters.AddWithValue("@ogrenciId", ogrenciId);
-                komut.Parameters.AddWithValue("@simdi", simdi);
+                komut.Parameters.AddWithValue(
+                    "@ogrenciId", ogrenciId);
+
+                komut.Parameters.AddWithValue(
+                    "@simdi", simdi);
 
                 using (var okuyucu = komut.ExecuteReader())
                 {
                     DataTable tablo = new DataTable();
+
                     tablo.Load(okuyucu);
 
                     return tablo;
@@ -403,6 +436,23 @@ namespace HomeworkTracker
                 SELECT 1 FROM Kullanicilar
                 WHERE Id = @ogrenciId
                 AND Rol = 'Ogrenci'
+            )
+
+AND EXISTS (
+    SELECT 1
+
+    FROM ClassStudents m
+
+    INNER JOIN Classes c
+        ON c.Id = m.ClassId
+
+    WHERE m.ClassId = o.ClassId
+
+    AND m.StudentId = @ogrenciId
+
+    AND c.TeacherId = o.OgretmenId
+
+    AND m.JoinedAt <= datetime('now', 'localtime')
             )
 
             AND NOT EXISTS (

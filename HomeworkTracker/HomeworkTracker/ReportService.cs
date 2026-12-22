@@ -8,6 +8,8 @@ namespace HomeworkTracker
     {
         public string Title { get; set; }
 
+        public string ClassName { get; set; }
+
         public long SubmissionCount { get; set; }
 
         public double? AverageGrade { get; set; }
@@ -19,27 +21,19 @@ namespace HomeworkTracker
 
         public long StartedAssignments { get; set; }
 
-        public long StudentCount { get; set; }
-
         public long TotalSubmissions { get; set; }
 
         public long GradedSubmissions { get; set; }
 
         public long TotalGrades { get; set; }
 
+        public long ExpectedSubmissions { get; set; }
+
         public long UngradedSubmissions
         {
             get
             {
                 return TotalSubmissions - GradedSubmissions;
-            }
-        }
-
-        public long ExpectedSubmissions
-        {
-            get
-            {
-                return StartedAssignments * StudentCount;
             }
         }
 
@@ -72,7 +66,9 @@ namespace HomeworkTracker
 
     internal static class ReportService
     {
-        public static TeacherReport Load(int teacherId)
+        public static TeacherReport Load(
+            int teacherId,
+            long classId = 0)
         {
             var report = new TeacherReport();
 
@@ -80,37 +76,59 @@ namespace HomeworkTracker
             using (var command = connection.CreateCommand())
             {
                 command.CommandText = @"
-                    SELECT
-                        (SELECT COUNT(*)
-                         FROM OdevTanimlari
-                         WHERE OgretmenId = @teacherId),
+                    SELECT COUNT(*)
 
-                        (SELECT COUNT(*)
-                         FROM Kullanicilar
-                         WHERE Rol = 'Ogrenci');";
+                    FROM OdevTanimlari a
+
+                    INNER JOIN Classes c
+                        ON c.Id = a.ClassId
+                        AND c.TeacherId = a.OgretmenId
+
+                    WHERE a.OgretmenId = @teacherId
+
+                    AND (@classId = 0
+                        OR a.ClassId = @classId);";
 
                 command.Parameters.AddWithValue(
                     "@teacherId", teacherId);
 
-                using (var reader = command.ExecuteReader())
-                {
-                    if (reader.Read())
-                    {
-                        report.TotalAssignments =
-                            reader.GetInt64(0);
+                command.Parameters.AddWithValue(
+                    "@classId", classId);
 
-                        report.StudentCount =
-                            reader.GetInt64(1);
-                    }
-                }
+                report.TotalAssignments =
+                    Convert.ToInt64(command.ExecuteScalar());
 
                 command.CommandText = @"
                     SELECT
                         a.Baslik AS Title,
+                        c.Name AS ClassName,
                         COUNT(s.Id) AS SubmissionCount,
                         COUNT(s.Puan) AS GradedCount,
                         COALESCE(SUM(s.Puan), 0) AS TotalGrades,
                         AVG(s.Puan) AS AverageGrade,
+
+                        (
+                            SELECT COUNT(*)
+
+                            FROM ClassStudents m
+
+                            INNER JOIN Kullanicilar u
+                                ON u.Id = m.StudentId
+                                AND u.Rol = 'Ogrenci'
+
+                            WHERE m.ClassId = a.ClassId
+
+                            AND (
+                                m.JoinedAt <= a.BitisTarihi
+
+                                OR EXISTS (
+                                    SELECT 1
+                                    FROM Odevler h
+                                    WHERE h.OdevTanimId = a.Id
+                                    AND h.OgrenciId = m.StudentId
+                                )
+                            )
+                        ) AS ExpectedCount,
 
                         SUM(CASE WHEN s.Puan BETWEEN 0 AND 49
                             THEN 1 ELSE 0 END),
@@ -132,21 +150,43 @@ namespace HomeworkTracker
 
                     FROM OdevTanimlari a
 
+                    INNER JOIN Classes c
+                        ON c.Id = a.ClassId
+                        AND c.TeacherId = a.OgretmenId
+
                     LEFT JOIN Odevler s
                         ON s.OdevTanimId = a.Id
+
                         AND EXISTS (
                             SELECT 1
-                            FROM Kullanicilar u
-                            WHERE u.Id = s.OgrenciId
-                            AND u.Rol = 'Ogrenci'
+
+                            FROM ClassStudents m
+
+                            INNER JOIN Kullanicilar u
+                                ON u.Id = m.StudentId
+                                AND u.Rol = 'Ogrenci'
+
+                            WHERE m.ClassId = a.ClassId
+                            AND m.StudentId = s.OgrenciId
                         )
 
                     WHERE a.OgretmenId = @teacherId
+
+                        AND (
+                            @classId = 0
+                            OR a.ClassId = @classId
+                        )
+
                         AND a.BaslangicTarihi <= @currentTime
 
-                    GROUP BY a.Id, a.Baslik
+                    GROUP BY
+                        a.Id,
+                        a.Baslik,
+                        a.ClassId,
+                        c.Name,
+                        a.BitisTarihi
 
-                    ORDER BY a.Id;";
+                    ORDER BY c.Name, a.Id;";
 
                 command.Parameters.AddWithValue(
                     "@currentTime",
@@ -161,10 +201,10 @@ namespace HomeworkTracker
                         report.StartedAssignments++;
 
                         long submissionCount =
-                            reader.GetInt64(1);
+                            reader.GetInt64(2);
 
                         long gradedCount =
-                            reader.GetInt64(2);
+                            reader.GetInt64(3);
 
                         report.TotalSubmissions +=
                             submissionCount;
@@ -173,24 +213,29 @@ namespace HomeworkTracker
                             gradedCount;
 
                         report.TotalGrades +=
-                            reader.GetInt64(3);
+                            reader.GetInt64(4);
+
+                        report.ExpectedSubmissions +=
+                            reader.GetInt64(6);
 
                         report.Assignments.Add(
                             new AssignmentReport
                             {
                                 Title = reader.GetString(0),
 
+                                ClassName = reader.GetString(1),
+
                                 SubmissionCount = submissionCount,
 
-                                AverageGrade = reader.IsDBNull(4)
-                                ? (double?)null
-                                : reader.GetDouble(4)
+                                AverageGrade = reader.IsDBNull(5)
+                                    ? (double?)null
+                                    : reader.GetDouble(5)
                             });
 
                         for (int i = 0; i < 6; i++)
                         {
                             report.GradeDistribution[i] +=
-                                reader.GetInt64(5 + i);
+                                reader.GetInt64(7 + i);
                         }
                     }
                 }
