@@ -122,7 +122,7 @@
             this.chkSifreGoster.TabIndex = 2;
             this.chkSifreGoster.Text = "Şifreyi göster";
             this.chkSifreGoster.UseVisualStyleBackColor = true;
-            this.chkSifreGoster.CheckedChanged += new System.EventHandler(this.chkSifreGoster_CheckedChanged);
+            this.chkSifreGoster.CheckedChanged += new System.EventHandler(this.HandleShowPasswordCheckedChanged);
             // 
             // btnGiris
             // 
@@ -142,7 +142,7 @@
             this.btnGiris.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
             this.btnGiris.UseAccentColor = false;
             this.btnGiris.UseVisualStyleBackColor = true;
-            this.btnGiris.Click += new System.EventHandler(this.btnGiris_Click);
+            this.btnGiris.Click += new System.EventHandler(this.HandleSignInClick);
             // 
             // btnDil
             // 
@@ -163,7 +163,7 @@
             this.btnDil.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Outlined;
             this.btnDil.UseAccentColor = false;
             this.btnDil.UseVisualStyleBackColor = true;
-            this.btnDil.Click += new System.EventHandler(this.btnDil_Click);
+            this.btnDil.Click += new System.EventHandler(this.HandleLanguageButtonClick);
             // 
             // FormGiris
             // 

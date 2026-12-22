@@ -72,7 +72,7 @@ namespace HomeworkTracker
         {
             var report = new TeacherReport();
 
-            using (var connection = Veritabani.BaglantiAc())
+            using (var connection = Veritabani.OpenConnection())
             using (var command = connection.CreateCommand())
             {
                 command.CommandText = @"

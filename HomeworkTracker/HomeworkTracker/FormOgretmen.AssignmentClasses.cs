@@ -58,7 +58,7 @@ namespace HomeworkTracker
                         RunClassAction(() =>
                         {
                             RefreshAssignmentClasses();
-                            OdevleriListele();
+                            RefreshAssignmentList();
                         });
                     }
                 };
@@ -120,7 +120,7 @@ namespace HomeworkTracker
         private void ApplyAssignmentClassLanguage()
         {
             assignmentClassPicker.Hint =
-                Dil.Sec("Sınıf", "Class");
+                Dil.SelectText("Sınıf", "Class");
         }
     }
 }
