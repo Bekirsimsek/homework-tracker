@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Data;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
@@ -13,6 +14,8 @@ namespace HomeworkTracker
         private TabPage tabAnalytics;
         private Panel analyticsPanel;
         private TableLayoutPanel analyticsLayout;
+        private MaterialComboBox analyticsClassPicker;
+        private bool loadingAnalyticsClasses;
 
         private readonly MaterialLabel[] analyticsTitles =
             new MaterialLabel[7];
@@ -51,16 +54,18 @@ namespace HomeworkTracker
             {
                 Dock = DockStyle.Top,
                 ColumnCount = 2,
-                RowCount = 3,
-                Height = 570,
+                RowCount = 4,
+                Height = 650,
                 Margin = new Padding(0)
             };
-
             analyticsLayout.ColumnStyles.Add(
                 new ColumnStyle(SizeType.Percent, 42));
 
             analyticsLayout.ColumnStyles.Add(
                 new ColumnStyle(SizeType.Percent, 58));
+
+            analyticsLayout.RowStyles.Add(
+      new RowStyle(SizeType.Absolute, 80));
 
             analyticsLayout.RowStyles.Add(
                 new RowStyle(SizeType.Absolute, 90));
@@ -105,7 +110,7 @@ namespace HomeworkTracker
                 summaryLayout.Controls.Add(card, i, 0);
             }
 
-            analyticsLayout.Controls.Add(summaryLayout, 0, 0);
+            analyticsLayout.Controls.Add(summaryLayout, 0, 1);
 
             analyticsLayout.SetColumnSpan(summaryLayout, 2);
 
@@ -126,15 +131,47 @@ namespace HomeworkTracker
                     averageGradeChart, 6, 28);
 
             analyticsLayout.Controls.Add(
-                submissionCard, 0, 1);
+                submissionCard, 0, 2);
 
             analyticsLayout.Controls.Add(
-                distributionCard, 1, 1);
+                distributionCard, 1, 2);
 
             analyticsLayout.Controls.Add(
-                averageCard, 0, 2);
+                averageCard, 0, 3);
 
             analyticsLayout.SetColumnSpan(averageCard, 2);
+
+
+            analyticsClassPicker = new MaterialComboBox
+            {
+                Name = "analyticsClassPicker",
+                Hint = Dil.Sec("Sınıf", "Class"),
+                Dock = DockStyle.Fill,
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Margin = new Padding(0)
+            };
+
+            var filterCard = new MaterialCard
+            {
+                Dock = DockStyle.Fill,
+                Margin = new Padding(8),
+                Padding = new Padding(12, 4, 12, 4)
+            };
+
+            filterCard.Controls.Add(analyticsClassPicker);
+
+            analyticsLayout.Controls.Add(filterCard, 0, 0);
+            analyticsLayout.SetColumnSpan(filterCard, 2);
+
+            analyticsClassPicker.SelectedIndexChanged +=
+                (sender, e) =>
+                {
+                    if (!loadingAnalyticsClasses &&
+                        tabOgretmen.SelectedTab == tabAnalytics)
+                    {
+                        RefreshAnalytics();
+                    }
+                };
 
             analyticsPanel.Controls.Add(analyticsLayout);
 
@@ -150,7 +187,7 @@ namespace HomeworkTracker
             {
                 if (tabOgretmen.SelectedTab == tabAnalytics)
                 {
-                    RefreshAnalytics();
+                    RefreshAnalytics(true);
                 }
             };
         }
@@ -258,16 +295,23 @@ namespace HomeworkTracker
 
             if (tabOgretmen.SelectedTab == tabAnalytics)
             {
-                RefreshAnalytics();
+                RefreshAnalytics(true);
             }
         }
 
-        private void RefreshAnalytics()
+        private void RefreshAnalytics(bool refreshClasses = false)
         {
             try
             {
-                TeacherReport report =
-                    ReportService.Load(ogretmenId);
+                if (refreshClasses ||
+    analyticsClassPicker.DataSource == null)
+                {
+                    RefreshAnalyticsClasses();
+                }
+
+                TeacherReport report = ReportService.Load(
+                    ogretmenId,
+                    GetSelectedAnalyticsClassId());
 
                 summaryValues[0].Text =
                     report.TotalAssignments.ToString();
@@ -492,10 +536,10 @@ namespace HomeworkTracker
                 240,
                 85 + gradedAssignments.Count * 30);
 
-            analyticsLayout.RowStyles[2].Height =
+            analyticsLayout.RowStyles[3].Height =
                 chartHeight;
 
-            analyticsLayout.Height = 330 + chartHeight;
+            analyticsLayout.Height = 410 + chartHeight;
 
             analyticsPanel.AutoScrollMinSize =
                 new Size(0, analyticsLayout.Height);
@@ -533,19 +577,95 @@ namespace HomeworkTracker
 
             foreach (var assignment in gradedAssignments)
             {
-                string title = assignment.Title.Length > 28
-                    ? assignment.Title.Substring(0, 28) + "..."
+                string fullTitle =
+                    GetSelectedAnalyticsClassId() == 0
+                    ? assignment.ClassName + " / " + assignment.Title
                     : assignment.Title;
+
+                string title = fullTitle.Length > 28
+                    ? fullTitle.Substring(0, 28) + "..."
+                    : fullTitle;
 
                 int index = series.Points.AddXY(
                     title, assignment.AverageGrade.Value);
 
                 series.Points[index].ToolTip =
+                    assignment.ClassName + " / " +
                     assignment.Title + ": " +
                     assignment.AverageGrade.Value.ToString("F1");
             }
 
             averageGradeChart.Series.Add(series);
         }
+        private void FormOgretmen_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private long GetSelectedAnalyticsClassId()
+        {
+            long classId;
+
+            if (analyticsClassPicker != null &&
+                long.TryParse(
+                    Convert.ToString(
+                        analyticsClassPicker.SelectedValue),
+                    out classId))
+            {
+                return classId;
+            }
+
+            return 0;
+        }
+
+
+        private void RefreshAnalyticsClasses()
+        {
+            long selectedClassId =
+                GetSelectedAnalyticsClassId();
+
+            loadingAnalyticsClasses = true;
+
+            try
+            {
+                DataTable options = new DataTable();
+
+                options.Columns.Add("ClassId", typeof(long));
+                options.Columns.Add("ClassName", typeof(string));
+
+                options.Rows.Add(
+                    0L,
+                    Dil.Sec("Tüm Sınıflar", "All Classes"));
+
+                DataTable classes =
+                    ClassService.GetClasses(ogretmenId);
+
+                foreach (DataRow row in classes.Rows)
+                {
+                    options.Rows.Add(
+                        Convert.ToInt64(row["ClassId"]),
+                        Convert.ToString(row["ClassName"]));
+                }
+
+                analyticsClassPicker.Hint =
+                    Dil.Sec("Sınıf", "Class");
+
+                analyticsClassPicker.DisplayMember = "ClassName";
+                analyticsClassPicker.ValueMember = "ClassId";
+                analyticsClassPicker.DataSource = options;
+
+                analyticsClassPicker.SelectedValue = selectedClassId;
+
+                if (analyticsClassPicker.SelectedIndex < 0)
+                {
+                    analyticsClassPicker.SelectedIndex = 0;
+                }
+            }
+            finally
+            {
+                loadingAnalyticsClasses = false;
+            }
+        }
+
     }
 }

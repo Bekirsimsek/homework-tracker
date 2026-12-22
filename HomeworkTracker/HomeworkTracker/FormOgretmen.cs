@@ -21,6 +21,9 @@ namespace HomeworkTracker
         private readonly string adSoyad;
         private long? seciliOdevId;
         private long? seciliTeslimId;
+
+        private MaterialComboBox submissionClassPicker;
+        private bool loadingSubmissionClasses;
         public FormOgretmen(int id, string adSoyad)
         {
             InitializeComponent();
@@ -29,6 +32,14 @@ namespace HomeworkTracker
             this.adSoyad = adSoyad;
 
             InitializeAnalyticsTab();
+
+            InitializeClassManagementTab();
+
+            InitializeAssignmentClassPicker();
+            InitializeSubmissionClassFilter();
+
+
+
 
             DiliUygula();
 
@@ -73,7 +84,7 @@ namespace HomeworkTracker
             {
                 if (tabOgretmen.SelectedTab == tabTeslimler)
                 {
-                    TeslimleriListele();
+                    TeslimleriListele(true);
                 }
             };
         }
@@ -135,7 +146,7 @@ namespace HomeworkTracker
         {
             Dil.Degistir();
             DiliUygula();
-            TeslimleriListele(); // özet yazısı yenilensin
+            TeslimleriListele(true); // özet yazısı yenilensin
         }
 
         // Ekrandaki yazıları seçili dile göre yeniden yazar.
@@ -169,6 +180,9 @@ namespace HomeworkTracker
 
             OdevSutunlariniCevir();
             ApplyAnalyticsLanguage();
+            ApplyClassManagementLanguage();
+            ApplyAssignmentClassLanguage();
+
 
             Invalidate(true);
         }
@@ -181,6 +195,12 @@ namespace HomeworkTracker
             Dil.SutunBasligi(dgvOdevler, "Son Teslim", "Due Date");
             Dil.SutunBasligi(dgvOdevler, "Durum", "Status");
             Dil.SutunBasligi(dgvOdevler, "Teslim Sayısı", "Submissions");
+
+            if (dgvOdevler.Columns.Contains("ClassName"))
+            {
+                dgvOdevler.Columns["ClassName"].HeaderText =
+                    Dil.Sec("Sınıf", "Class");
+            }
         }
 
         private void btnCikis_Click(object sender, EventArgs e)
@@ -198,6 +218,8 @@ namespace HomeworkTracker
                     komut.CommandText = @"
                 SELECT
                     o.Id AS AssignmentId,
+                    o.ClassId AS ClassId,
+                    c.Name AS ClassName,
                     o.Baslik AS [Başlık],
                     o.Aciklama AS [Açıklama],
                     o.BaslangicTarihi AS [Başlangıç],
@@ -220,9 +242,14 @@ namespace HomeworkTracker
                     ) AS [Teslim Sayısı]
 
                 FROM OdevTanimlari o
-                WHERE o.OgretmenId = @ogretmenId
-                ORDER BY o.BitisTarihi;";
 
+               INNER JOIN Classes c
+               ON c.Id = o.ClassId
+                AND c.TeacherId = o.OgretmenId
+
+               WHERE o.OgretmenId = @ogretmenId
+
+                  ORDER BY o.BitisTarihi;";
                     komut.Parameters.AddWithValue(
                         "@ogretmenId", ogretmenId);
 
@@ -238,6 +265,7 @@ namespace HomeworkTracker
                         dgvOdevler.DataSource = tablo;
 
                         dgvOdevler.Columns["AssignmentId"].Visible = false;
+                        dgvOdevler.Columns["ClassId"].Visible = false;
                         OdevSutunlariniCevir();
                         OdevFormunuTemizle();
                     }
@@ -256,14 +284,36 @@ namespace HomeworkTracker
         private void btnOdevEkle_Click(object sender, EventArgs e)
         {
             string baslik = txtOdevBaslik.Text.Trim();
+
             string aciklama = txtOdevAciklama.Text.Trim();
 
-            if (string.IsNullOrWhiteSpace(baslik) ||
-                string.IsNullOrWhiteSpace(aciklama))
+            long? classId = GetAssignmentClassId();
+
+            if (!classId.HasValue)
             {
                 MessageBox.Show(
-                    Dil.Sec("Lütfen başlık ve açıklama girin.", "Please enter a title and description."),
+                    Dil.Sec(
+                        "Lütfen bir sınıf seçin.",
+                        "Please select a class."),
+
                     Dil.Sec("Uyarı", "Warning"),
+
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(baslik)
+                || string.IsNullOrWhiteSpace(aciklama))
+            {
+                MessageBox.Show(
+                    Dil.Sec(
+                        "Lütfen başlık ve açıklama girin.",
+                        "Please enter a title and description."),
+
+                    Dil.Sec("Uyarı", "Warning"),
+
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
 
@@ -273,8 +323,12 @@ namespace HomeworkTracker
             if (dtpBitis.Value < dtpBaslangic.Value)
             {
                 MessageBox.Show(
-                    Dil.Sec("Son teslim tarihi başlangıçtan önce olamaz.", "The due date cannot be earlier than the start date."),
+                    Dil.Sec(
+                        "Son teslim tarihi başlangıçtan önce olamaz.",
+                        "The due date cannot be earlier than the start date."),
+
                     Dil.Sec("Uyarı", "Warning"),
+
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
 
@@ -287,22 +341,34 @@ namespace HomeworkTracker
                 using (var komut = baglanti.CreateCommand())
                 {
                     komut.CommandText = @"
+
                 INSERT INTO OdevTanimlari
                 (
                     OgretmenId,
+                    ClassId,
                     Baslik,
                     Aciklama,
                     BaslangicTarihi,
                     BitisTarihi
                 )
-                VALUES
-                (
+
+                SELECT
                     @ogretmenId,
+                    c.Id,
                     @baslik,
                     @aciklama,
                     @baslangic,
                     @bitis
-                );";
+
+                FROM Classes c
+
+                WHERE c.Id = @classId
+
+                    AND c.TeacherId = @ogretmenId;
+            ";
+
+                    komut.Parameters.AddWithValue(
+                        "@classId", classId.Value);
 
                     komut.Parameters.AddWithValue(
                         "@ogretmenId", ogretmenId);
@@ -315,34 +381,56 @@ namespace HomeworkTracker
 
                     komut.Parameters.AddWithValue(
                         "@baslangic",
+
                         dtpBaslangic.Value.ToString(
                             "yyyy-MM-dd HH:mm:ss",
                             CultureInfo.InvariantCulture));
 
                     komut.Parameters.AddWithValue(
                         "@bitis",
+
                         dtpBitis.Value.ToString(
                             "yyyy-MM-dd HH:mm:ss",
                             CultureInfo.InvariantCulture));
 
-                    komut.ExecuteNonQuery();
-                }
+                    if (komut.ExecuteNonQuery() != 1)
+                    {
+                        MessageBox.Show(
+                            Dil.Sec(
+                                "Seçilen sınıf geçersiz.",
+                                "The selected class is invalid."),
 
-               
+                            Dil.Sec("Uyarı", "Warning"),
+
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+
+                        return;
+                    }
+                }
 
                 OdevleriListele();
 
                 MessageBox.Show(
-                    Dil.Sec("Ödev oluşturuldu.", "Assignment created."),
+                    Dil.Sec(
+                        "Ödev oluşturuldu.",
+                        "Assignment created."),
+
                     Dil.Sec("Başarılı", "Success"),
+
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    Dil.Sec("Ödev oluşturulamadı: ", "Assignment could not be created: ") + ex.Message,
+                    Dil.Sec(
+                        "Ödev oluşturulamadı: ",
+                        "Assignment could not be created: ")
+                    + ex.Message,
+
                     Dil.Sec("Hata", "Error"),
+
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
@@ -352,6 +440,7 @@ namespace HomeworkTracker
         private void OdevSecimiDegisti(object sender, EventArgs e)
         {
             seciliOdevId = null;
+            ResetAssignmentClassSelection();
 
             btnOdevEkle.Enabled = true;
             btnOdevGuncelle.Enabled = false;
@@ -367,6 +456,8 @@ namespace HomeworkTracker
                 return;
 
             seciliOdevId = Convert.ToInt64(satir["AssignmentId"]);
+            SelectAssignmentClass(
+    Convert.ToInt64(satir["ClassId"]));
 
             txtOdevBaslik.Text = Convert.ToString(satir["Başlık"]);
 
@@ -394,6 +485,7 @@ namespace HomeworkTracker
             dgvOdevler.ClearSelection();
 
             seciliOdevId = null;
+            ResetAssignmentClassSelection();
 
             txtOdevBaslik.Clear();
             txtOdevAciklama.Clear();
@@ -613,37 +705,55 @@ namespace HomeworkTracker
         }
 
 
-        private void TeslimleriListele()
+        private void TeslimleriListele(bool refreshClasses = false)
         {
             try
             {
+
+                if (refreshClasses ||
+    submissionClassPicker.DataSource == null)
+                {
+                    RefreshSubmissionClasses();
+                }
+
                 using (var baglanti = Veritabani.BaglantiAc())
                 using (var komut = baglanti.CreateCommand())
                 {
                     komut.CommandText = @"
-                SELECT
-                    t.Id AS SubmissionId,
-                    k.AdSoyad AS [Öğrenci],
-                    o.Baslik AS [Ödev],
-                    t.DosyaAdi AS [PDF Dosyası],
-                    t.YuklemeTarihi AS [Teslim Tarihi],
-                    t.TeslimAciklamasi AS SubmissionDescription,
-                    t.Puan AS Puan
+    SELECT
+        t.Id AS SubmissionId,
+        c.Name AS ClassName,
+        k.AdSoyad AS [Öğrenci],
+        o.Baslik AS [Ödev],
+        t.DosyaAdi AS [PDF Dosyası],
+        t.YuklemeTarihi AS [Teslim Tarihi],
+        t.TeslimAciklamasi AS SubmissionDescription,
+        t.Puan AS Puan
 
-                FROM Odevler t
+    FROM Odevler t
 
-                INNER JOIN OdevTanimlari o
-                    ON t.OdevTanimId = o.Id
+    INNER JOIN OdevTanimlari o
+        ON t.OdevTanimId = o.Id
 
-                INNER JOIN Kullanicilar k
-                    ON t.OgrenciId = k.Id
+    INNER JOIN Classes c
+        ON c.Id = o.ClassId
+        AND c.TeacherId = o.OgretmenId
 
-                WHERE o.OgretmenId = @ogretmenId
+    INNER JOIN Kullanicilar k
+        ON t.OgrenciId = k.Id
 
-                ORDER BY t.YuklemeTarihi DESC;";
+    WHERE o.OgretmenId = @ogretmenId
+
+    AND (@classId = 0 OR o.ClassId = @classId)
+
+    ORDER BY t.YuklemeTarihi DESC;";
 
                     komut.Parameters.AddWithValue(
                         "@ogretmenId", ogretmenId);
+
+                    komut.Parameters.AddWithValue(
+    "@classId", GetSelectedSubmissionClassId());
+
 
                     using (var okuyucu = komut.ExecuteReader())
                     {
@@ -694,8 +804,8 @@ namespace HomeworkTracker
                                 $", {ortalama:F1} puan ortalaması",
                                 $", average grade {ortalama:F1}");
                         }
-                        
 
+                        dgvTeslimler.Columns["ClassName"].HeaderText = Dil.Sec("Sınıf", "Class");
                         Dil.SutunBasligi(dgvTeslimler, "Öğrenci", "Student");
                         Dil.SutunBasligi(dgvTeslimler, "Ödev", "Assignment");
                         Dil.SutunBasligi(dgvTeslimler, "PDF Dosyası", "PDF File");
@@ -981,17 +1091,43 @@ namespace HomeworkTracker
             using (var baglanti = Veritabani.BaglantiAc())
             using (var komut = baglanti.CreateCommand())
             {
-                komut.CommandText = @"SELECT k.AdSoyad
-                          FROM Kullanicilar k
-                          LEFT JOIN Odevler t
-                              ON t.OgrenciId = k.Id
-                              AND t.OdevTanimId = @odevId
-                          WHERE k.Rol = 'Ogrenci'
-                          AND t.Id IS NULL
-                          ORDER BY k.AdSoyad";
+                komut.CommandText = @"
+
+    SELECT k.AdSoyad
+
+    FROM OdevTanimlari a
+
+    INNER JOIN Classes c
+        ON c.Id = a.ClassId
+        AND c.TeacherId = a.OgretmenId
+
+    INNER JOIN ClassStudents m
+        ON m.ClassId = c.Id
+
+    INNER JOIN Kullanicilar k
+        ON k.Id = m.StudentId
+
+    LEFT JOIN Odevler t
+        ON t.OgrenciId = k.Id
+        AND t.OdevTanimId = a.Id
+
+    WHERE a.Id = @odevId
+
+        AND a.OgretmenId = @ogretmenId
+
+        AND k.Rol = 'Ogrenci'
+
+        AND m.JoinedAt <= a.BitisTarihi
+
+        AND t.Id IS NULL
+
+    ORDER BY k.AdSoyad;";
 
                 komut.Parameters.AddWithValue(
                     "@odevId", seciliOdevId.Value);
+
+                komut.Parameters.AddWithValue(
+    "@ogretmenId", ogretmenId);
 
                 var isimler = new List<string>();
                 using (var okuyucu = komut.ExecuteReader())
@@ -1031,5 +1167,137 @@ namespace HomeworkTracker
             DiliUygula();
             TeslimleriListele();
         }
+
+        private void InitializeSubmissionClassFilter()
+        {
+            submissionClassPicker = new MaterialComboBox
+            {
+                Name = "submissionClassPicker",
+                Hint = Dil.Sec("Sınıf", "Class"),
+                Dock = DockStyle.Fill,
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Margin = new Padding(0, 3, 12, 4)
+            };
+
+            var layout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 3,
+                Margin = new Padding(0),
+                Padding = new Padding(0)
+            };
+
+            layout.ColumnStyles.Add(
+                new ColumnStyle(SizeType.Percent, 60F));
+
+            layout.ColumnStyles.Add(
+                new ColumnStyle(SizeType.Percent, 40F));
+
+            layout.RowStyles.Add(
+                new RowStyle(SizeType.Absolute, 32F));
+
+            layout.RowStyles.Add(
+                new RowStyle(SizeType.Absolute, 56F));
+
+            layout.RowStyles.Add(
+                new RowStyle(SizeType.Percent, 100F));
+
+            kartTeslimListesi.SuspendLayout();
+
+            kartTeslimListesi.Controls.Remove(lblTeslimListesi);
+            kartTeslimListesi.Controls.Remove(chkPuansiz);
+            kartTeslimListesi.Controls.Remove(dgvTeslimler);
+
+            lblTeslimListesi.Dock = DockStyle.Fill;
+            lblTeslimListesi.AutoSize = false;
+            lblTeslimListesi.Margin = new Padding(0);
+
+            chkPuansiz.Anchor = AnchorStyles.Right;
+            dgvTeslimler.Dock = DockStyle.Fill;
+
+            layout.Controls.Add(lblTeslimListesi, 0, 0);
+            layout.SetColumnSpan(lblTeslimListesi, 2);
+
+            layout.Controls.Add(submissionClassPicker, 0, 1);
+            layout.Controls.Add(chkPuansiz, 1, 1);
+
+            layout.Controls.Add(dgvTeslimler, 0, 2);
+            layout.SetColumnSpan(dgvTeslimler, 2);
+
+            kartTeslimListesi.Controls.Add(layout);
+
+            kartTeslimListesi.ResumeLayout(true);
+
+            submissionClassPicker.SelectedIndexChanged +=
+                (sender, e) =>
+                {
+                    if (!loadingSubmissionClasses)
+                        TeslimleriListele();
+                };
+        }
+
+        private long GetSelectedSubmissionClassId()
+        {
+            long classId;
+
+            if (submissionClassPicker != null &&
+                long.TryParse(
+                    Convert.ToString(
+                        submissionClassPicker.SelectedValue),
+                    out classId))
+            {
+                return classId;
+            }
+
+            return 0;
+        }
+
+        private void RefreshSubmissionClasses()
+        {
+            long selectedClassId = GetSelectedSubmissionClassId();
+
+            loadingSubmissionClasses = true;
+
+            try
+            {
+                DataTable options = new DataTable();
+
+                options.Columns.Add("ClassId", typeof(long));
+                options.Columns.Add("ClassName", typeof(string));
+
+                options.Rows.Add(
+                    0L,
+                    Dil.Sec("Tüm Sınıflar", "All Classes"));
+
+                DataTable classes =
+                    ClassService.GetClasses(ogretmenId);
+
+                foreach (DataRow row in classes.Rows)
+                {
+                    options.Rows.Add(
+                        Convert.ToInt64(row["ClassId"]),
+                        Convert.ToString(row["ClassName"]));
+                }
+
+                submissionClassPicker.Hint =
+                    Dil.Sec("Sınıf", "Class");
+
+                submissionClassPicker.DisplayMember = "ClassName";
+                submissionClassPicker.ValueMember = "ClassId";
+                submissionClassPicker.DataSource = options;
+
+                submissionClassPicker.SelectedValue =
+                    selectedClassId;
+
+                if (submissionClassPicker.SelectedIndex < 0)
+                    submissionClassPicker.SelectedIndex = 0;
+            }
+            finally
+            {
+                loadingSubmissionClasses = false;
+            }
+        }
+
     }
 }
