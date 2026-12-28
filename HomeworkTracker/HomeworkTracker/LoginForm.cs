@@ -13,10 +13,10 @@ using MaterialSkin.Controls;
 
 namespace HomeworkTracker
 {
-    public partial class FormGiris : MaterialForm
+    public partial class LoginForm : MaterialForm
     {
         private int yanlisDeneme = 0;
-        public FormGiris()
+        public LoginForm()
         {
             InitializeComponent();
 
@@ -33,21 +33,21 @@ namespace HomeworkTracker
 
         private void HandleLanguageButtonClick(object sender, EventArgs e)
         {
-            Dil.ToggleLanguage();
+            Localization.ToggleLanguage();
             ApplyLanguage();
         }
 
         // Ekrandaki yazıları seçili dile göre yeniden yazar.
         private void ApplyLanguage()
         {
-            Text = Dil.SelectText("Ödev Takip", "Homework Tracker");
-            lblBaslik.Text = Dil.SelectText("Hoş geldiniz", "Welcome");
-            lblAltBaslik.Text = Dil.SelectText("Devam etmek için giriş yapın", "Sign in to continue");
-            txtKullaniciAdi.Hint = Dil.SelectText("Kullanıcı Adı", "Username");
-            txtSifre.Hint = Dil.SelectText("Şifre", "Password");
-            chkSifreGoster.Text = Dil.SelectText("Şifreyi göster", "Show password");
-            btnGiris.Text = Dil.SelectText("Giriş Yap", "Sign In");
-            btnDil.Text = Dil.ButonYazisi;
+            Text = Localization.SelectText("Ödev Takip", "Homework Tracker");
+            lblBaslik.Text = Localization.SelectText("Hoş geldiniz", "Welcome");
+            lblAltBaslik.Text = Localization.SelectText("Devam etmek için giriş yapın", "Sign in to continue");
+            txtKullaniciAdi.Hint = Localization.SelectText("Kullanıcı Adı", "Username");
+            txtSifre.Hint = Localization.SelectText("Şifre", "Password");
+            chkSifreGoster.Text = Localization.SelectText("Şifreyi göster", "Show password");
+            btnGiris.Text = Localization.SelectText("Giriş Yap", "Sign In");
+            btnDil.Text = Localization.ButonYazisi;
             Invalidate(true);
         }
 
@@ -65,7 +65,7 @@ namespace HomeworkTracker
 
             if (password.Length == 0 || name.Length == 0)
             {
-                MessageBox.Show(Dil.SelectText("Şifre veya isim kısmı boş olamaz", "Username and password cannot be empty."), Dil.SelectText("Uyarı!", "Warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(Localization.SelectText("Şifre veya isim kısmı boş olamaz", "Username and password cannot be empty."), Localization.SelectText("Uyarı!", "Warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -73,7 +73,7 @@ namespace HomeworkTracker
             string adsoyad;
             string rol;
 
-            using (var baglanti = Veritabani.OpenConnection())
+            using (var baglanti = Database.OpenConnection())
             using (var komut = baglanti.CreateCommand())
             {
                 komut.CommandText = @"SELECT Id, AdSoyad, Rol FROM Kullanicilar
@@ -87,16 +87,16 @@ namespace HomeworkTracker
                     if (!okuyucu.Read())
                     {
                         yanlisDeneme++;
-                        MessageBox.Show(Dil.SelectText("Şifre veya isim yanlış.", "Wrong username or password."), Dil.SelectText("Uyarı!", "Warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show(Localization.SelectText("Şifre veya isim yanlış.", "Wrong username or password."), Localization.SelectText("Uyarı!", "Warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         
                         if (yanlisDeneme == 3)
                         {
-                            MessageBox.Show(Dil.SelectText("3 kez yanlış giriş yaptınız. Program kapanıyor.", "You entered wrong details 3 times. The program is closing."), Dil.SelectText("Uyarı!", "Warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            MessageBox.Show(Localization.SelectText("3 kez yanlış giriş yaptınız. Program kapanıyor.", "You entered wrong details 3 times. The program is closing."), Localization.SelectText("Uyarı!", "Warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             Application.Exit();
                         }
                         else
                         {
-                            MessageBox.Show(Dil.SelectText("Kalan deneme hakkınız: ", "Attempts left: ") + (3 - yanlisDeneme), Dil.SelectText("Uyarı!", "Warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            MessageBox.Show(Localization.SelectText("Kalan deneme hakkınız: ", "Attempts left: ") + (3 - yanlisDeneme), Localization.SelectText("Uyarı!", "Warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         }
                         
                         return;
@@ -109,9 +109,9 @@ namespace HomeworkTracker
 
             Form acilacak;
             if (rol == "Ogretmen")
-                acilacak = new FormOgretmen(id, adsoyad);
+                acilacak = new TeacherForm(id, adsoyad);
             else
-                acilacak = new FormOgrenci(id, adsoyad);
+                acilacak = new StudentForm(id, adsoyad);
 
             txtSifre.Clear();
             yanlisDeneme = 0;

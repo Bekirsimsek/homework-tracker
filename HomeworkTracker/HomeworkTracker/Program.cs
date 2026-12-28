@@ -16,9 +16,9 @@ namespace HomeworkTracker
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Veritabani.InitializeDatabase();
+            Database.InitializeDatabase();
             
-            Application.Run(new FormGiris());
+            Application.Run(new LoginForm());
         }
     }
 }

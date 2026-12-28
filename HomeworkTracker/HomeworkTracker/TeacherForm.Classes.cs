@@ -7,7 +7,7 @@ using MaterialSkin.Controls;
 
 namespace HomeworkTracker
 {
-    public partial class FormOgretmen
+    public partial class TeacherForm
     {
         private TabPage tabClasses;
 
@@ -344,45 +344,45 @@ namespace HomeworkTracker
                 return;
 
             tabClasses.Text =
-                Dil.SelectText("Sınıflar", "Classes");
+                Localization.SelectText("Sınıflar", "Classes");
 
             classListTitle.Text =
-                Dil.SelectText("Sınıf Listesi", "Class List");
+                Localization.SelectText("Sınıf Listesi", "Class List");
 
             classDetailsTitle.Text =
-                Dil.SelectText("Sınıf Bilgileri", "Class Details");
+                Localization.SelectText("Sınıf Bilgileri", "Class Details");
 
             enrolledStudentsTitle.Text =
-                Dil.SelectText("Kayıtlı Öğrenciler",
+                Localization.SelectText("Kayıtlı Öğrenciler",
                         "Enrolled Students");
 
             availableStudentsTitle.Text =
-                Dil.SelectText("Eklenebilir Öğrenciler",
+                Localization.SelectText("Eklenebilir Öğrenciler",
                         "Available Students");
 
             classNameInput.Hint =
-                Dil.SelectText("Sınıf Adı", "Class Name");
+                Localization.SelectText("Sınıf Adı", "Class Name");
 
             classDescriptionInput.Hint =
-                Dil.SelectText("Açıklama", "Description");
+                Localization.SelectText("Açıklama", "Description");
 
             createClassButton.Text =
-                Dil.SelectText("Oluştur", "Create");
+                Localization.SelectText("Oluştur", "Create");
 
             updateClassButton.Text =
-                Dil.SelectText("Güncelle", "Update");
+                Localization.SelectText("Güncelle", "Update");
 
             deleteClassButton.Text =
-                Dil.SelectText("Sil", "Delete");
+                Localization.SelectText("Sil", "Delete");
 
             clearClassButton.Text =
-                Dil.SelectText("Temizle", "Clear");
+                Localization.SelectText("Temizle", "Clear");
 
             enrollStudentButton.Text =
-                Dil.SelectText("Öğrenci Ekle", "Enroll Student");
+                Localization.SelectText("Öğrenci Ekle", "Enroll Student");
 
             removeStudentButton.Text =
-                Dil.SelectText("Öğrenciyi Çıkar", "Remove Student");
+                Localization.SelectText("Öğrenciyi Çıkar", "Remove Student");
 
             UpdateClassColumnHeaders();
 
@@ -569,15 +569,15 @@ namespace HomeworkTracker
         {
             SetClassColumnHeader(
                 classesGrid, "ClassName",
-                Dil.SelectText("Sınıf", "Class"));
+                Localization.SelectText("Sınıf", "Class"));
 
             SetClassColumnHeader(
                 classesGrid, "StudentCount",
-                Dil.SelectText("Öğrenciler", "Students"));
+                Localization.SelectText("Öğrenciler", "Students"));
 
             SetClassColumnHeader(
                 classesGrid, "AssignmentCount",
-                Dil.SelectText("Ödevler", "Assignments"));
+                Localization.SelectText("Ödevler", "Assignments"));
 
             foreach (var grid in new[]
             {
@@ -587,11 +587,11 @@ namespace HomeworkTracker
             {
                 SetClassColumnHeader(
                     grid, "FullName",
-                    Dil.SelectText("Ad Soyad", "Full Name"));
+                    Localization.SelectText("Ad Soyad", "Full Name"));
 
                 SetClassColumnHeader(
                     grid, "Username",
-                    Dil.SelectText("Kullanıcı Adı", "Username"));
+                    Localization.SelectText("Kullanıcı Adı", "Username"));
             }
         }
 
@@ -633,7 +633,7 @@ namespace HomeworkTracker
                 classNameInput.Text))
             {
                 ShowClassWarning(
-                    Dil.SelectText(
+                    Localization.SelectText(
                         "Sınıf adı boş bırakılamaz.",
                         "Class name cannot be empty."));
 
@@ -658,7 +658,7 @@ namespace HomeworkTracker
             if (!created)
             {
                 ShowClassWarning(
-                    Dil.SelectText(
+                    Localization.SelectText(
                         "Sınıf oluşturulamadı. İsim zaten kullanılıyor olabilir.",
                         "Class could not be created. The name may already exist."));
 
@@ -683,7 +683,7 @@ namespace HomeworkTracker
             if (!updated)
             {
                 ShowClassWarning(
-                    Dil.SelectText(
+                    Localization.SelectText(
                         "Sınıf güncellenemedi.",
                         "Class could not be updated."));
 
@@ -699,11 +699,11 @@ namespace HomeworkTracker
                 return;
 
             DialogResult result = MessageBox.Show(
-                Dil.SelectText(
+                Localization.SelectText(
                     "Bu sınıfı silmek istediğinizden emin misiniz?",
                     "Are you sure you want to delete this class?"),
 
-                Dil.SelectText("Onay", "Confirm"),
+                Localization.SelectText("Onay", "Confirm"),
 
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning,
@@ -719,7 +719,7 @@ namespace HomeworkTracker
             if (!deleted)
             {
                 ShowClassWarning(
-                    Dil.SelectText(
+                    Localization.SelectText(
                         "Sınıf silinemedi. Sınıfa ait ödevler olabilir.",
                         "Class could not be deleted. It may contain assignments."));
 
@@ -746,7 +746,7 @@ namespace HomeworkTracker
             if (!enrolled)
             {
                 ShowClassWarning(
-                    Dil.SelectText(
+                    Localization.SelectText(
                         "Öğrenci eklenemedi.",
                         "Student could not be enrolled."));
 
@@ -766,11 +766,11 @@ namespace HomeworkTracker
                 return;
 
             DialogResult result = MessageBox.Show(
-                Dil.SelectText(
+                Localization.SelectText(
                     "Öğrenci sınıftan çıkarılsın mı?",
                     "Remove this student from the class?"),
 
-                Dil.SelectText("Onay", "Confirm"),
+                Localization.SelectText("Onay", "Confirm"),
 
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question,
@@ -787,7 +787,7 @@ namespace HomeworkTracker
             if (!removed)
             {
                 ShowClassWarning(
-                    Dil.SelectText(
+                    Localization.SelectText(
                         "Öğrenci çıkarılamadı. Mevcut teslimleri olabilir.",
                         "Student could not be removed. Existing submissions may be present."));
 
@@ -817,7 +817,7 @@ namespace HomeworkTracker
         {
             MessageBox.Show(
                 message,
-                Dil.SelectText("Uyarı", "Warning"),
+                Localization.SelectText("Uyarı", "Warning"),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Warning);
         }
@@ -831,12 +831,12 @@ namespace HomeworkTracker
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    Dil.SelectText(
+                    Localization.SelectText(
                         "Sınıf işlemi başarısız: ",
                         "Class operation failed: ")
                     + ex.Message,
 
-                    Dil.SelectText("Hata", "Error"),
+                    Localization.SelectText("Hata", "Error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }

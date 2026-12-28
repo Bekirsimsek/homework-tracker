@@ -15,7 +15,7 @@ using System.Windows.Forms;
 
 namespace HomeworkTracker
 {
-    public partial class FormOgretmen : MaterialForm
+    public partial class TeacherForm : MaterialForm
     {
         private readonly int ogretmenId;
         private readonly string adSoyad;
@@ -24,7 +24,7 @@ namespace HomeworkTracker
 
         private MaterialComboBox submissionClassPicker;
         private bool loadingSubmissionClasses;
-        public FormOgretmen(int id, string adSoyad)
+        public TeacherForm(int id, string adSoyad)
         {
             InitializeComponent();
 
@@ -122,17 +122,17 @@ namespace HomeworkTracker
 
             string durum = Convert.ToString(e.Value);
             Color renk = Color.DarkOrange; // Yaklaşan
-            string yazi = Dil.SelectText("Yaklaşan", "Upcoming");
+            string yazi = Localization.SelectText("Yaklaşan", "Upcoming");
 
             if (durum == "Aktif")
             {
                 renk = Color.Green;
-                yazi = Dil.SelectText("Aktif", "Active");
+                yazi = Localization.SelectText("Aktif", "Active");
             }
             else if (durum == "Süresi Doldu")
             {
                 renk = Color.Firebrick;
-                yazi = Dil.SelectText("Süresi Doldu", "Expired");
+                yazi = Localization.SelectText("Süresi Doldu", "Expired");
             }
 
             // Tablodaki veri Türkçe kalır, sadece ekranda görünen yazı çevrilir.
@@ -144,7 +144,7 @@ namespace HomeworkTracker
 
         private void HandleLanguageButtonClick(object sender, EventArgs e)
         {
-            Dil.ToggleLanguage();
+            Localization.ToggleLanguage();
             ApplyLanguage();
             RefreshSubmissionList(true); // özet yazısı yenilensin
         }
@@ -152,31 +152,31 @@ namespace HomeworkTracker
         // Ekrandaki yazıları seçili dile göre yeniden yazar.
         private void ApplyLanguage()
         {
-            Text = Dil.SelectText("Ödev Takip - Öğretmen", "Homework Tracker - Teacher");
-            lblHosgeldin.Text = Dil.SelectText("Hoş geldin, ", "Welcome, ") + adSoyad;
-            tabOdevler.Text = Dil.SelectText("Ödevler", "Assignments");
-            tabTeslimler.Text = Dil.SelectText("Teslimler", "Submissions");
-            lblOdevListesi.Text = Dil.SelectText("Ödev Listesi", "Assignment List");
-            lblOdevDetay.Text = Dil.SelectText("Ödev Bilgileri", "Assignment Details");
-            txtOdevBaslik.Hint = Dil.SelectText("Başlık", "Title");
-            txtOdevAciklama.Hint = Dil.SelectText("Açıklama", "Description");
-            lblBaslangic.Text = Dil.SelectText("Başlangıç", "Start");
-            lblBitis.Text = Dil.SelectText("Son Teslim", "Due Date");
-            btnOdevEkle.Text = Dil.SelectText("Ödev Oluştur", "Create");
-            btnOdevGuncelle.Text = Dil.SelectText("Güncelle", "Update");
-            btnOdevSil.Text = Dil.SelectText("Sil", "Delete");
-            btnTemizle.Text = Dil.SelectText("Temizle", "Clear");
-            btnEtmeyenler.Text = Dil.SelectText("Teslim Etmeyenler", "Not Submitted");
-            chkPuansiz.Text = Dil.SelectText("Sadece puanlanmayanlar", "Ungraded only");
-            lblTeslimDetay.Text = Dil.SelectText("Teslim Detayı ve Puanlama", "Submission Details and Grading");
-            txtTeslimDetayAciklama.Hint = Dil.SelectText("Öğrencinin Açıklaması", "Student's Note");
-            btnPdfAc.Text = Dil.SelectText("PDF Aç", "Open PDF");
-            btnPdfIndir.Text = Dil.SelectText("PDF İndir", "Download PDF");
-            lblPuan.Text = Dil.SelectText("Puan (0-100)", "Grade (0-100)");
-            btnPuanKaydet.Text = Dil.SelectText("Puanı Kaydet", "Save Grade");
-            btnOgrenciler.Text = Dil.SelectText("Öğrenciler", "Students");
-            btnCikis.Text = Dil.SelectText("Çıkış Yap", "Log Out");
-            btnDil.Text = Dil.ButonYazisi;
+            Text = Localization.SelectText("Ödev Takip - Öğretmen", "Homework Tracker - Teacher");
+            lblHosgeldin.Text = Localization.SelectText("Hoş geldin, ", "Welcome, ") + adSoyad;
+            tabOdevler.Text = Localization.SelectText("Ödevler", "Assignments");
+            tabTeslimler.Text = Localization.SelectText("Teslimler", "Submissions");
+            lblOdevListesi.Text = Localization.SelectText("Ödev Listesi", "Assignment List");
+            lblOdevDetay.Text = Localization.SelectText("Ödev Bilgileri", "Assignment Details");
+            txtOdevBaslik.Hint = Localization.SelectText("Başlık", "Title");
+            txtOdevAciklama.Hint = Localization.SelectText("Açıklama", "Description");
+            lblBaslangic.Text = Localization.SelectText("Başlangıç", "Start");
+            lblBitis.Text = Localization.SelectText("Son Teslim", "Due Date");
+            btnOdevEkle.Text = Localization.SelectText("Ödev Oluştur", "Create");
+            btnOdevGuncelle.Text = Localization.SelectText("Güncelle", "Update");
+            btnOdevSil.Text = Localization.SelectText("Sil", "Delete");
+            btnTemizle.Text = Localization.SelectText("Temizle", "Clear");
+            btnEtmeyenler.Text = Localization.SelectText("Teslim Etmeyenler", "Not Submitted");
+            chkPuansiz.Text = Localization.SelectText("Sadece puanlanmayanlar", "Ungraded only");
+            lblTeslimDetay.Text = Localization.SelectText("Teslim Detayı ve Puanlama", "Submission Details and Grading");
+            txtTeslimDetayAciklama.Hint = Localization.SelectText("Öğrencinin Açıklaması", "Student's Note");
+            btnPdfAc.Text = Localization.SelectText("PDF Aç", "Open PDF");
+            btnPdfIndir.Text = Localization.SelectText("PDF İndir", "Download PDF");
+            lblPuan.Text = Localization.SelectText("Puan (0-100)", "Grade (0-100)");
+            btnPuanKaydet.Text = Localization.SelectText("Puanı Kaydet", "Save Grade");
+            btnOgrenciler.Text = Localization.SelectText("Öğrenciler", "Students");
+            btnCikis.Text = Localization.SelectText("Çıkış Yap", "Log Out");
+            btnDil.Text = Localization.ButonYazisi;
 
             LocalizeAssignmentColumns();
             ApplyAnalyticsLanguage();
@@ -189,17 +189,17 @@ namespace HomeworkTracker
 
         private void LocalizeAssignmentColumns()
         {
-            Dil.SetColumnHeader(dgvOdevler, "Başlık", "Title");
-            Dil.SetColumnHeader(dgvOdevler, "Açıklama", "Description");
-            Dil.SetColumnHeader(dgvOdevler, "Başlangıç", "Start");
-            Dil.SetColumnHeader(dgvOdevler, "Son Teslim", "Due Date");
-            Dil.SetColumnHeader(dgvOdevler, "Durum", "Status");
-            Dil.SetColumnHeader(dgvOdevler, "Teslim Sayısı", "Submissions");
+            Localization.SetColumnHeader(dgvOdevler, "Başlık", "Title");
+            Localization.SetColumnHeader(dgvOdevler, "Açıklama", "Description");
+            Localization.SetColumnHeader(dgvOdevler, "Başlangıç", "Start");
+            Localization.SetColumnHeader(dgvOdevler, "Son Teslim", "Due Date");
+            Localization.SetColumnHeader(dgvOdevler, "Durum", "Status");
+            Localization.SetColumnHeader(dgvOdevler, "Teslim Sayısı", "Submissions");
 
             if (dgvOdevler.Columns.Contains("ClassName"))
             {
                 dgvOdevler.Columns["ClassName"].HeaderText =
-                    Dil.SelectText("Sınıf", "Class");
+                    Localization.SelectText("Sınıf", "Class");
             }
         }
 
@@ -212,7 +212,7 @@ namespace HomeworkTracker
         {
             try
             {
-                using (var baglanti = Veritabani.OpenConnection())
+                using (var baglanti = Database.OpenConnection())
                 using (var komut = baglanti.CreateCommand())
                 {
                     komut.CommandText = @"
@@ -274,8 +274,8 @@ namespace HomeworkTracker
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    Dil.SelectText("Ödevler yüklenemedi: ", "Assignments could not be loaded: ") + ex.Message,
-                    Dil.SelectText("Hata", "Error"),
+                    Localization.SelectText("Ödevler yüklenemedi: ", "Assignments could not be loaded: ") + ex.Message,
+                    Localization.SelectText("Hata", "Error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
@@ -292,11 +292,11 @@ namespace HomeworkTracker
             if (!classId.HasValue)
             {
                 MessageBox.Show(
-                    Dil.SelectText(
+                    Localization.SelectText(
                         "Lütfen bir sınıf seçin.",
                         "Please select a class."),
 
-                    Dil.SelectText("Uyarı", "Warning"),
+                    Localization.SelectText("Uyarı", "Warning"),
 
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -308,11 +308,11 @@ namespace HomeworkTracker
                 || string.IsNullOrWhiteSpace(aciklama))
             {
                 MessageBox.Show(
-                    Dil.SelectText(
+                    Localization.SelectText(
                         "Lütfen başlık ve açıklama girin.",
                         "Please enter a title and description."),
 
-                    Dil.SelectText("Uyarı", "Warning"),
+                    Localization.SelectText("Uyarı", "Warning"),
 
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -323,11 +323,11 @@ namespace HomeworkTracker
             if (dtpBitis.Value < dtpBaslangic.Value)
             {
                 MessageBox.Show(
-                    Dil.SelectText(
+                    Localization.SelectText(
                         "Son teslim tarihi başlangıçtan önce olamaz.",
                         "The due date cannot be earlier than the start date."),
 
-                    Dil.SelectText("Uyarı", "Warning"),
+                    Localization.SelectText("Uyarı", "Warning"),
 
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -337,7 +337,7 @@ namespace HomeworkTracker
 
             try
             {
-                using (var baglanti = Veritabani.OpenConnection())
+                using (var baglanti = Database.OpenConnection())
                 using (var komut = baglanti.CreateCommand())
                 {
                     komut.CommandText = @"
@@ -396,11 +396,11 @@ namespace HomeworkTracker
                     if (komut.ExecuteNonQuery() != 1)
                     {
                         MessageBox.Show(
-                            Dil.SelectText(
+                            Localization.SelectText(
                                 "Seçilen sınıf geçersiz.",
                                 "The selected class is invalid."),
 
-                            Dil.SelectText("Uyarı", "Warning"),
+                            Localization.SelectText("Uyarı", "Warning"),
 
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Warning);
@@ -412,11 +412,11 @@ namespace HomeworkTracker
                 RefreshAssignmentList();
 
                 MessageBox.Show(
-                    Dil.SelectText(
+                    Localization.SelectText(
                         "Ödev oluşturuldu.",
                         "Assignment created."),
 
-                    Dil.SelectText("Başarılı", "Success"),
+                    Localization.SelectText("Başarılı", "Success"),
 
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
@@ -424,12 +424,12 @@ namespace HomeworkTracker
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    Dil.SelectText(
+                    Localization.SelectText(
                         "Ödev oluşturulamadı: ",
                         "Assignment could not be created: ")
                     + ex.Message,
 
-                    Dil.SelectText("Hata", "Error"),
+                    Localization.SelectText("Hata", "Error"),
 
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
@@ -511,8 +511,8 @@ namespace HomeworkTracker
                 string.IsNullOrWhiteSpace(aciklama))
             {
                 MessageBox.Show(
-                    Dil.SelectText("Lütfen başlık ve açıklama girin.", "Please enter a title and description."),
-                    Dil.SelectText("Uyarı", "Warning"),
+                    Localization.SelectText("Lütfen başlık ve açıklama girin.", "Please enter a title and description."),
+                    Localization.SelectText("Uyarı", "Warning"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
 
@@ -522,8 +522,8 @@ namespace HomeworkTracker
             if (dtpBitis.Value < dtpBaslangic.Value)
             {
                 MessageBox.Show(
-                    Dil.SelectText("Son teslim tarihi başlangıçtan önce olamaz.", "The due date cannot be earlier than the start date."),
-                    Dil.SelectText("Uyarı", "Warning"),
+                    Localization.SelectText("Son teslim tarihi başlangıçtan önce olamaz.", "The due date cannot be earlier than the start date."),
+                    Localization.SelectText("Uyarı", "Warning"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
 
@@ -532,7 +532,7 @@ namespace HomeworkTracker
 
             try
             {
-                using (var baglanti = Veritabani.OpenConnection())
+                using (var baglanti = Database.OpenConnection())
                 using (var islem = baglanti.BeginTransaction())
                 {
                     using (var komut = baglanti.CreateCommand())
@@ -588,8 +588,8 @@ namespace HomeworkTracker
                             islem.Rollback();
 
                             MessageBox.Show(
-                                Dil.SelectText("Ödev güncellenemedi. Yapılmış teslimler yeni tarihlerin dışında kalıyor olabilir.", "The assignment could not be updated. Existing submissions may fall outside the new dates."),
-                                Dil.SelectText("Uyarı", "Warning"),
+                                Localization.SelectText("Ödev güncellenemedi. Yapılmış teslimler yeni tarihlerin dışında kalıyor olabilir.", "The assignment could not be updated. Existing submissions may fall outside the new dates."),
+                                Localization.SelectText("Uyarı", "Warning"),
                                 MessageBoxButtons.OK,
                                 MessageBoxIcon.Warning);
 
@@ -621,16 +621,16 @@ namespace HomeworkTracker
                 RefreshAssignmentList();
 
                 MessageBox.Show(
-                    Dil.SelectText("Ödev güncellendi.", "Assignment updated."),
-                    Dil.SelectText("Başarılı", "Success"),
+                    Localization.SelectText("Ödev güncellendi.", "Assignment updated."),
+                    Localization.SelectText("Başarılı", "Success"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    Dil.SelectText("Ödev güncellenemedi: ", "Assignment could not be updated: ") + ex.Message,
-                    Dil.SelectText("Hata", "Error"),
+                    Localization.SelectText("Ödev güncellenemedi: ", "Assignment could not be updated: ") + ex.Message,
+                    Localization.SelectText("Hata", "Error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
@@ -642,8 +642,8 @@ namespace HomeworkTracker
                 return;
 
             DialogResult sonuc = MessageBox.Show(
-                Dil.SelectText("Bu ödevi silmek istediğinize emin misiniz?", "Are you sure you want to delete this assignment?"),
-                Dil.SelectText("Silme Onayı", "Confirm Delete"),
+                Localization.SelectText("Bu ödevi silmek istediğinize emin misiniz?", "Are you sure you want to delete this assignment?"),
+                Localization.SelectText("Silme Onayı", "Confirm Delete"),
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question,
                 MessageBoxDefaultButton.Button2);
@@ -653,7 +653,7 @@ namespace HomeworkTracker
 
             try
             {
-                using (var baglanti = Veritabani.OpenConnection())
+                using (var baglanti = Database.OpenConnection())
                 using (var komut = baglanti.CreateCommand())
                 {
                     komut.CommandText = @"
@@ -676,8 +676,8 @@ namespace HomeworkTracker
                     if (komut.ExecuteNonQuery() != 1)
                     {
                         MessageBox.Show(
-                            Dil.SelectText("Ödev silinemedi. Bu ödeve teslim yapılmış olabilir.", "The assignment could not be deleted. It may have submissions."),
-                            Dil.SelectText("Uyarı", "Warning"),
+                            Localization.SelectText("Ödev silinemedi. Bu ödeve teslim yapılmış olabilir.", "The assignment could not be deleted. It may have submissions."),
+                            Localization.SelectText("Uyarı", "Warning"),
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Warning);
 
@@ -689,16 +689,16 @@ namespace HomeworkTracker
                 RefreshAssignmentList();
 
                 MessageBox.Show(
-                    Dil.SelectText("Ödev silindi.", "Assignment deleted."),
-                    Dil.SelectText("Başarılı", "Success"),
+                    Localization.SelectText("Ödev silindi.", "Assignment deleted."),
+                    Localization.SelectText("Başarılı", "Success"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    Dil.SelectText("Ödev silinemedi: ", "Assignment could not be deleted: ") + ex.Message,
-                    Dil.SelectText("Hata", "Error"),
+                    Localization.SelectText("Ödev silinemedi: ", "Assignment could not be deleted: ") + ex.Message,
+                    Localization.SelectText("Hata", "Error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
@@ -716,7 +716,7 @@ namespace HomeworkTracker
                     RefreshSubmissionClasses();
                 }
 
-                using (var baglanti = Veritabani.OpenConnection())
+                using (var baglanti = Database.OpenConnection())
                 using (var komut = baglanti.CreateCommand())
                 {
                     komut.CommandText = @"
@@ -778,7 +778,7 @@ namespace HomeworkTracker
 
                         int toplam = tablo.Rows.Count;
 
-                        lblTeslimListesi.Text = Dil.SelectText(
+                        lblTeslimListesi.Text = Localization.SelectText(
                             $"Öğrenci Teslimleri: {toplam} teslim",
                             $"Student Submissions: {toplam} total");
 
@@ -791,7 +791,7 @@ namespace HomeworkTracker
                             else
                                 puanToplam += Convert.ToInt32(row["Puan"]);
                         }
-                        lblTeslimListesi.Text += Dil.SelectText(
+                        lblTeslimListesi.Text += Localization.SelectText(
                             $", {puansiz} puansız teslim",
                             $", {puansiz} ungraded");
 
@@ -800,17 +800,17 @@ namespace HomeworkTracker
                         if (puanli > 0)
                         {
                             double ortalama =(double) puanToplam / puanli;
-                            lblTeslimListesi.Text += Dil.SelectText(
+                            lblTeslimListesi.Text += Localization.SelectText(
                                 $", {ortalama:F1} puan ortalaması",
                                 $", average grade {ortalama:F1}");
                         }
 
-                        dgvTeslimler.Columns["ClassName"].HeaderText = Dil.SelectText("Sınıf", "Class");
-                        Dil.SetColumnHeader(dgvTeslimler, "Öğrenci", "Student");
-                        Dil.SetColumnHeader(dgvTeslimler, "Ödev", "Assignment");
-                        Dil.SetColumnHeader(dgvTeslimler, "PDF Dosyası", "PDF File");
-                        Dil.SetColumnHeader(dgvTeslimler, "Teslim Tarihi", "Submitted At");
-                        Dil.SetColumnHeader(dgvTeslimler, "Puan", "Grade");
+                        dgvTeslimler.Columns["ClassName"].HeaderText = Localization.SelectText("Sınıf", "Class");
+                        Localization.SetColumnHeader(dgvTeslimler, "Öğrenci", "Student");
+                        Localization.SetColumnHeader(dgvTeslimler, "Ödev", "Assignment");
+                        Localization.SetColumnHeader(dgvTeslimler, "PDF Dosyası", "PDF File");
+                        Localization.SetColumnHeader(dgvTeslimler, "Teslim Tarihi", "Submitted At");
+                        Localization.SetColumnHeader(dgvTeslimler, "Puan", "Grade");
 
                         dgvTeslimler.Columns["SubmissionId"]
                             .Visible = false;
@@ -819,7 +819,7 @@ namespace HomeworkTracker
                             .Visible = false;
 
                         dgvTeslimler.Columns["Puan"]
-                            .DefaultCellStyle.NullValue = Dil.SelectText("Puanlanmadı", "Not Graded");
+                            .DefaultCellStyle.NullValue = Localization.SelectText("Puanlanmadı", "Not Graded");
 
                         dgvTeslimler.ClearSelection();
                         HandleSubmissionSelectionChanged(dgvTeslimler, EventArgs.Empty);
@@ -829,8 +829,8 @@ namespace HomeworkTracker
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    Dil.SelectText("Teslimler yüklenemedi: ", "Submissions could not be loaded: ") + ex.Message,
-                    Dil.SelectText("Hata", "Error"),
+                    Localization.SelectText("Teslimler yüklenemedi: ", "Submissions could not be loaded: ") + ex.Message,
+                    Localization.SelectText("Hata", "Error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
@@ -890,7 +890,7 @@ namespace HomeworkTracker
 
             try
             {
-                using (var baglanti = Veritabani.OpenConnection())
+                using (var baglanti = Database.OpenConnection())
                 using (var komut = baglanti.CreateCommand())
                 {
                     komut.CommandText = @"
@@ -917,8 +917,8 @@ namespace HomeworkTracker
                     if (komut.ExecuteNonQuery() != 1)
                     {
                         MessageBox.Show(
-                            Dil.SelectText("Puan kaydedilemedi.", "The grade could not be saved."),
-                            Dil.SelectText("Uyarı", "Warning"),
+                            Localization.SelectText("Puan kaydedilemedi.", "The grade could not be saved."),
+                            Localization.SelectText("Uyarı", "Warning"),
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Warning);
 
@@ -929,16 +929,16 @@ namespace HomeworkTracker
                 RefreshSubmissionList();
 
                 MessageBox.Show(
-                    Dil.SelectText("Puan kaydedildi.", "Grade saved."),
-                    Dil.SelectText("Başarılı", "Success"),
+                    Localization.SelectText("Puan kaydedildi.", "Grade saved."),
+                    Localization.SelectText("Başarılı", "Success"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    Dil.SelectText("Puan kaydedilemedi: ", "The grade could not be saved: ") + ex.Message,
-                    Dil.SelectText("Hata", "Error"),
+                    Localization.SelectText("Puan kaydedilemedi: ", "The grade could not be saved: ") + ex.Message,
+                    Localization.SelectText("Hata", "Error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
@@ -947,7 +947,7 @@ namespace HomeworkTracker
 
         private byte[] GetSubmissionPdf(long teslimId, out string dosyaAdi)
         {
-            using (var baglanti = Veritabani.OpenConnection())
+            using (var baglanti = Database.OpenConnection())
             using (var komut = baglanti.CreateCommand())
             {
                 komut.CommandText = @"
@@ -969,7 +969,7 @@ namespace HomeworkTracker
                     if (!okuyucu.Read())
                     {
                         throw new InvalidOperationException(
-                            Dil.SelectText("Teslim bulunamadı.", "Submission not found."));
+                            Localization.SelectText("Teslim bulunamadı.", "Submission not found."));
                     }
 
                     dosyaAdi = Path.GetFileName(
@@ -982,7 +982,7 @@ namespace HomeworkTracker
                         Encoding.ASCII.GetString(dosya, 0, 5) != "%PDF-")
                     {
                         throw new InvalidDataException(
-                            Dil.SelectText("Kayıtlı dosya geçerli bir PDF değil.", "The stored file is not a valid PDF."));
+                            Localization.SelectText("Kayıtlı dosya geçerli bir PDF değil.", "The stored file is not a valid PDF."));
                     }
 
                     return dosya;
@@ -1018,8 +1018,8 @@ namespace HomeworkTracker
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    Dil.SelectText("PDF açılamadı: ", "The PDF could not be opened: ") + ex.Message,
-                    Dil.SelectText("Hata", "Error"),
+                    Localization.SelectText("PDF açılamadı: ", "The PDF could not be opened: ") + ex.Message,
+                    Localization.SelectText("Hata", "Error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
@@ -1039,14 +1039,14 @@ namespace HomeworkTracker
 
                 using (SaveFileDialog pencere = new SaveFileDialog())
                 {
-                    pencere.Filter = Dil.SelectText("PDF Dosyaları (*.pdf)|*.pdf", "PDF Files (*.pdf)|*.pdf");
+                    pencere.Filter = Localization.SelectText("PDF Dosyaları (*.pdf)|*.pdf", "PDF Files (*.pdf)|*.pdf");
                     pencere.DefaultExt = "pdf";
                     pencere.AddExtension = true;
                     pencere.OverwritePrompt = true;
 
                     pencere.FileName =
                         string.IsNullOrWhiteSpace(dosyaAdi)
-                        ? Dil.SelectText("Teslim.pdf", "Submission.pdf")
+                        ? Localization.SelectText("Teslim.pdf", "Submission.pdf")
                         : Path.GetFileNameWithoutExtension(dosyaAdi)
                             + ".pdf";
 
@@ -1057,16 +1057,16 @@ namespace HomeworkTracker
                 }
 
                 MessageBox.Show(
-                    Dil.SelectText("PDF kaydedildi.", "PDF saved."),
-                    Dil.SelectText("Başarılı", "Success"),
+                    Localization.SelectText("PDF kaydedildi.", "PDF saved."),
+                    Localization.SelectText("Başarılı", "Success"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    Dil.SelectText("PDF kaydedilemedi: ", "The PDF could not be saved: ") + ex.Message,
-                    Dil.SelectText("Hata", "Error"),
+                    Localization.SelectText("PDF kaydedilemedi: ", "The PDF could not be saved: ") + ex.Message,
+                    Localization.SelectText("Hata", "Error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
@@ -1082,13 +1082,13 @@ namespace HomeworkTracker
             if (!seciliOdevId.HasValue)
             {
                 MessageBox.Show(
-                    Dil.SelectText("Önce bir ödev seçmelisiniz.", "Select an assignment first."),
-                    Dil.SelectText("Uyarı", "Warning"),
+                    Localization.SelectText("Önce bir ödev seçmelisiniz.", "Select an assignment first."),
+                    Localization.SelectText("Uyarı", "Warning"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 return;
             }
-            using (var baglanti = Veritabani.OpenConnection())
+            using (var baglanti = Database.OpenConnection())
             using (var komut = baglanti.CreateCommand())
             {
                 komut.CommandText = @"
@@ -1140,17 +1140,17 @@ namespace HomeworkTracker
                 if (isimler.Count == 0)
                 {
                     MessageBox.Show(
-                        Dil.SelectText("Tüm öğrenciler ödevi teslim etmiş.", "All students have submitted this assignment."),
-                        Dil.SelectText("Bilgi", "Info"),
+                        Localization.SelectText("Tüm öğrenciler ödevi teslim etmiş.", "All students have submitted this assignment."),
+                        Localization.SelectText("Bilgi", "Info"),
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Information);
                     return;
                 }
 
                 MessageBox.Show(
-                    Dil.SelectText("Ödevi teslim etmeyen öğrenciler:\n\n", "Students who have not submitted:\n\n") +
+                    Localization.SelectText("Ödevi teslim etmeyen öğrenciler:\n\n", "Students who have not submitted:\n\n") +
                     string.Join("\n", isimler),
-                    Dil.SelectText("Bilgi", "Info"),
+                    Localization.SelectText("Bilgi", "Info"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
             }
@@ -1158,7 +1158,7 @@ namespace HomeworkTracker
 
         private void HandleOpenStudentsClick(object sender, EventArgs e)
         {
-            using (var form = new FormOgrenciler())
+            using (var form = new StudentManagementForm())
             {
                 form.ShowDialog();
             }
@@ -1173,7 +1173,7 @@ namespace HomeworkTracker
             submissionClassPicker = new MaterialComboBox
             {
                 Name = "submissionClassPicker",
-                Hint = Dil.SelectText("Sınıf", "Class"),
+                Hint = Localization.SelectText("Sınıf", "Class"),
                 Dock = DockStyle.Fill,
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Margin = new Padding(0, 3, 12, 4)
@@ -1268,7 +1268,7 @@ namespace HomeworkTracker
 
                 options.Rows.Add(
                     0L,
-                    Dil.SelectText("Tüm Sınıflar", "All Classes"));
+                    Localization.SelectText("Tüm Sınıflar", "All Classes"));
 
                 DataTable classes =
                     ClassService.GetClasses(ogretmenId);
@@ -1281,7 +1281,7 @@ namespace HomeworkTracker
                 }
 
                 submissionClassPicker.Hint =
-                    Dil.SelectText("Sınıf", "Class");
+                    Localization.SelectText("Sınıf", "Class");
 
                 submissionClassPicker.DisplayMember = "ClassName";
                 submissionClassPicker.ValueMember = "ClassId";

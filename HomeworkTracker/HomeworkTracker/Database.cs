@@ -8,7 +8,7 @@ using Microsoft.Data.Sqlite;
 
 namespace HomeworkTracker
 {
-    internal class Veritabani
+    internal class Database
     {
         private static readonly string dosyaYolu =
      Path.Combine(AppContext.BaseDirectory, "homework.db");

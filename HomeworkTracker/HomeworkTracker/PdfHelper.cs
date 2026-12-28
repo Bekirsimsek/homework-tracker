@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace HomeworkTracker
 {
-    internal static class PdfYardimci
+    internal static class PdfHelper
     {
         public static void OpenPdf(string dosyaAdi, byte[] dosya)
         {
