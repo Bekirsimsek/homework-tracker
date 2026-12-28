@@ -1,6 +1,6 @@
 ﻿namespace HomeworkTracker
 {
-    partial class FormOgrenci
+    partial class StudentForm
     {
         /// <summary>
         /// Required designer variable.
@@ -428,13 +428,13 @@
             this.btnDil.UseVisualStyleBackColor = true;
             this.btnDil.Click += new System.EventHandler(this.HandleLanguageButtonClick);
             // 
-            // FormOgrenci
+            // StudentForm
             // 
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.ClientSize = new System.Drawing.Size(1000, 740);
             this.Controls.Add(this.tlpAna);
             this.MinimumSize = new System.Drawing.Size(860, 660);
-            this.Name = "FormOgrenci";
+            this.Name = "StudentForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Ödev Takip - Öğrenci";
             this.tlpAna.ResumeLayout(false);

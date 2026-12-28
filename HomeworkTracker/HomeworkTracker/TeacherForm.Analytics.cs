@@ -9,7 +9,7 @@ using MaterialSkin.Controls;
 
 namespace HomeworkTracker
 {
-    public partial class FormOgretmen
+    public partial class TeacherForm
     {
         private TabPage tabAnalytics;
         private Panel analyticsPanel;
@@ -145,7 +145,7 @@ namespace HomeworkTracker
             analyticsClassPicker = new MaterialComboBox
             {
                 Name = "analyticsClassPicker",
-                Hint = Dil.SelectText("Sınıf", "Class"),
+                Hint = Localization.SelectText("Sınıf", "Class"),
                 Dock = DockStyle.Fill,
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Margin = new Padding(0)
@@ -266,28 +266,28 @@ namespace HomeworkTracker
             if (tabAnalytics == null)
                 return;
 
-            tabAnalytics.Text = Dil.SelectText(
+            tabAnalytics.Text = Localization.SelectText(
                 "Raporlar", "Analytics & Reports");
 
-            analyticsTitles[0].Text = Dil.SelectText(
+            analyticsTitles[0].Text = Localization.SelectText(
                 "Toplam Ödev", "Total Assignments");
 
-            analyticsTitles[1].Text = Dil.SelectText(
+            analyticsTitles[1].Text = Localization.SelectText(
                 "Toplam Teslim", "Total Submissions");
 
-            analyticsTitles[2].Text = Dil.SelectText(
+            analyticsTitles[2].Text = Localization.SelectText(
                 "Puan Bekleyen", "Ungraded");
 
-            analyticsTitles[3].Text = Dil.SelectText(
+            analyticsTitles[3].Text = Localization.SelectText(
                 "Puan Ortalaması", "Average Grade");
 
-            analyticsTitles[4].Text = Dil.SelectText(
+            analyticsTitles[4].Text = Localization.SelectText(
                 "Teslim Durumu", "Submission Status");
 
-            analyticsTitles[5].Text = Dil.SelectText(
+            analyticsTitles[5].Text = Localization.SelectText(
                 "Puan Dağılımı", "Grade Distribution");
 
-            analyticsTitles[6].Text = Dil.SelectText(
+            analyticsTitles[6].Text = Localization.SelectText(
                 "Ödevlere Göre Ortalama",
                 "Average Grade by Assignment");
 
@@ -345,11 +345,11 @@ namespace HomeworkTracker
                 ClearChart(averageGradeChart);
 
                 MessageBox.Show(
-                    Dil.SelectText(
+                    Localization.SelectText(
                         "Rapor yüklenemedi: ",
                         "Report could not be loaded: ")
                     + ex.Message,
-                    Dil.SelectText("Hata", "Error"),
+                    Localization.SelectText("Hata", "Error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
@@ -372,7 +372,7 @@ namespace HomeworkTracker
 
             chart.Titles.Add(new Title
             {
-                Text = Dil.SelectText(
+                Text = Localization.SelectText(
                     "Görüntülenecek veri yok",
                     "No data available"),
 
@@ -418,10 +418,10 @@ namespace HomeworkTracker
                            + report.MissingSubmissions;
 
             string submittedText =
-                Dil.SelectText("Teslim Edildi", "Submitted");
+                Localization.SelectText("Teslim Edildi", "Submitted");
 
             string missingText =
-                Dil.SelectText("Teslim Edilmedi", "Not Submitted");
+                Localization.SelectText("Teslim Edilmedi", "Not Submitted");
 
             int submittedIndex = series.Points.AddXY(
                 submittedText, report.TotalSubmissions);
@@ -635,7 +635,7 @@ namespace HomeworkTracker
 
                 options.Rows.Add(
                     0L,
-                    Dil.SelectText("Tüm Sınıflar", "All Classes"));
+                    Localization.SelectText("Tüm Sınıflar", "All Classes"));
 
                 DataTable classes =
                     ClassService.GetClasses(ogretmenId);
@@ -648,7 +648,7 @@ namespace HomeworkTracker
                 }
 
                 analyticsClassPicker.Hint =
-                    Dil.SelectText("Sınıf", "Class");
+                    Localization.SelectText("Sınıf", "Class");
 
                 analyticsClassPicker.DisplayMember = "ClassName";
                 analyticsClassPicker.ValueMember = "ClassId";

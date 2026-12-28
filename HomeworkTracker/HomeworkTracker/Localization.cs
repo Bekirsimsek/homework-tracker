@@ -4,7 +4,7 @@ using System.Windows.Forms;
 namespace HomeworkTracker
 {
     // Programın dilini tutar. Bütün formlar yazılarını buradan seçer.
-    internal static class Dil
+    internal static class Localization
     {
         public static bool Ingilizce { get; private set; }
 

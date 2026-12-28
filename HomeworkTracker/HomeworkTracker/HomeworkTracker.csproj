@@ -50,59 +50,59 @@
   <ItemGroup>
     <Compile Include="ClassMigration.cs" />
     <Compile Include="ClassService.cs" />
-    <Compile Include="Dil.cs" />
-    <Compile Include="FormOgrenci.cs">
+    <Compile Include="Localization.cs" />
+    <Compile Include="StudentForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FormOgrenci.Designer.cs">
-      <DependentUpon>FormOgrenci.cs</DependentUpon>
+    <Compile Include="StudentForm.Designer.cs">
+      <DependentUpon>StudentForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="FormOgrenciler.cs">
+    <Compile Include="StudentManagementForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FormOgrenciler.Designer.cs">
-      <DependentUpon>FormOgrenciler.cs</DependentUpon>
+    <Compile Include="StudentManagementForm.Designer.cs">
+      <DependentUpon>StudentManagementForm.cs</DependentUpon>
     </Compile>
-	  <Compile Include="FormOgretmen.AssignmentClasses.cs">
-		  <DependentUpon>FormOgretmen.cs</DependentUpon>
+	  <Compile Include="TeacherForm.AssignmentClasses.cs">
+		  <DependentUpon>TeacherForm.cs</DependentUpon>
 		  <SubType>Code</SubType>
 	  </Compile>
-	  <Compile Include="FormOgretmen.Classes.cs">
-		  <DependentUpon>FormOgretmen.cs</DependentUpon>
+	  <Compile Include="TeacherForm.Classes.cs">
+		  <DependentUpon>TeacherForm.cs</DependentUpon>
 		  <SubType>Code</SubType>
 	  </Compile>
-    <Compile Include="FormOgretmen.cs">
+    <Compile Include="TeacherForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FormOgretmen.Designer.cs">
-      <DependentUpon>FormOgretmen.cs</DependentUpon>
+    <Compile Include="TeacherForm.Designer.cs">
+      <DependentUpon>TeacherForm.cs</DependentUpon>
     </Compile>
-	  <Compile Include="FormOgretmen.Analytics.cs">
-		  <DependentUpon>FormOgretmen.cs</DependentUpon>
+	  <Compile Include="TeacherForm.Analytics.cs">
+		  <DependentUpon>TeacherForm.cs</DependentUpon>
 		  <SubType>Code</SubType>
 	  </Compile>
-    <Compile Include="PdfYardimci.cs" />
+    <Compile Include="PdfHelper.cs" />
     <Compile Include="ReportService.cs" />
-    <Compile Include="Veritabani.cs" />
-    <Compile Include="FormGiris.cs">
+    <Compile Include="Database.cs" />
+    <Compile Include="LoginForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FormGiris.Designer.cs">
-      <DependentUpon>FormGiris.cs</DependentUpon>
+    <Compile Include="LoginForm.Designer.cs">
+      <DependentUpon>LoginForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <EmbeddedResource Include="FormGiris.resx">
-      <DependentUpon>FormGiris.cs</DependentUpon>
+    <EmbeddedResource Include="LoginForm.resx">
+      <DependentUpon>LoginForm.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="FormOgrenci.resx">
-      <DependentUpon>FormOgrenci.cs</DependentUpon>
+    <EmbeddedResource Include="StudentForm.resx">
+      <DependentUpon>StudentForm.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="FormOgrenciler.resx">
-      <DependentUpon>FormOgrenciler.cs</DependentUpon>
+    <EmbeddedResource Include="StudentManagementForm.resx">
+      <DependentUpon>StudentManagementForm.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="FormOgretmen.resx">
-      <DependentUpon>FormOgretmen.cs</DependentUpon>
+    <EmbeddedResource Include="TeacherForm.resx">
+      <DependentUpon>TeacherForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>

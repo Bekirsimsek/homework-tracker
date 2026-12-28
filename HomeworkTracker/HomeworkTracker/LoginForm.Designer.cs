@@ -1,6 +1,6 @@
 ﻿namespace HomeworkTracker
 {
-    partial class FormGiris
+    partial class LoginForm
     {
         /// <summary>
         /// Required designer variable.
@@ -165,14 +165,14 @@
             this.btnDil.UseVisualStyleBackColor = true;
             this.btnDil.Click += new System.EventHandler(this.HandleLanguageButtonClick);
             // 
-            // FormGiris
+            // LoginForm
             // 
             this.AcceptButton = this.btnGiris;
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.ClientSize = new System.Drawing.Size(420, 500);
             this.Controls.Add(this.kartGiris);
             this.MaximizeBox = false;
-            this.Name = "FormGiris";
+            this.Name = "LoginForm";
             this.Sizable = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Ödev Takip";

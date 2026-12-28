@@ -4,7 +4,7 @@ using MaterialSkin.Controls;
 
 namespace HomeworkTracker
 {
-    public partial class FormOgretmen
+    public partial class TeacherForm
     {
         private MaterialComboBox assignmentClassPicker;
 
@@ -120,7 +120,7 @@ namespace HomeworkTracker
         private void ApplyAssignmentClassLanguage()
         {
             assignmentClassPicker.Hint =
-                Dil.SelectText("Sınıf", "Class");
+                Localization.SelectText("Sınıf", "Class");
         }
     }
 }
