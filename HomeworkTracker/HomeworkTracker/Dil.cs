@@ -14,7 +14,7 @@ namespace HomeworkTracker
             get { return Ingilizce ? "TR" : "EN"; }
         }
 
-        public static void Degistir()
+        public static void ToggleLanguage()
         {
             Ingilizce = !Ingilizce;
 
@@ -25,16 +25,16 @@ namespace HomeworkTracker
         }
 
         // Seçili dile göre iki yazıdan birini verir.
-        public static string Sec(string turkce, string ingilizce)
+        public static string SelectText(string turkce, string ingilizce)
         {
             return Ingilizce ? ingilizce : turkce;
         }
 
         // Sütunun adı (kodda kullandığımız) değişmez, sadece başlığı değişir.
-        public static void SutunBasligi(DataGridView tablo, string sutun, string ingilizce)
+        public static void SetColumnHeader(DataGridView tablo, string sutun, string ingilizce)
         {
             if (tablo.Columns.Contains(sutun))
-                tablo.Columns[sutun].HeaderText = Sec(sutun, ingilizce);
+                tablo.Columns[sutun].HeaderText = SelectText(sutun, ingilizce);
         }
     }
 }

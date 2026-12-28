@@ -15,37 +15,37 @@ namespace HomeworkTracker
         public FormOgrenciler()
         {
             InitializeComponent();
-            DiliUygula();
-            Load += (sender, e) => OgrencileriListele();
+            ApplyLanguage();
+            Load += (sender, e) => RefreshStudentList();
         }
 
-        private void btnDil_Click(object sender, EventArgs e)
+        private void HandleLanguageButtonClick(object sender, EventArgs e)
         {
-            Dil.Degistir();
-            DiliUygula();
+            Dil.ToggleLanguage();
+            ApplyLanguage();
         }
 
         // Ekrandaki yazıları seçili dile göre yeniden yazar.
-        private void DiliUygula()
+        private void ApplyLanguage()
         {
-            Text = Dil.Sec("Öğrenciler", "Students");
-            lblListe.Text = Dil.Sec("Kayıtlı Öğrenciler", "Registered Students");
-            lblBilgi.Text = Dil.Sec("Öğrenci Bilgileri", "Student Details");
-            txtAdSoyad.Hint = Dil.Sec("Ad Soyad", "Full Name");
-            txtKullaniciAdi.Hint = Dil.Sec("Kullanıcı Adı", "Username");
-            txtSifre.Hint = Dil.Sec("Şifre", "Password");
-            btnOgrenciEkle.Text = Dil.Sec("Öğrenci Ekle", "Add Student");
-            btnSifreSifirla.Text = Dil.Sec("Şifreyi Sıfırla", "Reset Password");
+            Text = Dil.SelectText("Öğrenciler", "Students");
+            lblListe.Text = Dil.SelectText("Kayıtlı Öğrenciler", "Registered Students");
+            lblBilgi.Text = Dil.SelectText("Öğrenci Bilgileri", "Student Details");
+            txtAdSoyad.Hint = Dil.SelectText("Ad Soyad", "Full Name");
+            txtKullaniciAdi.Hint = Dil.SelectText("Kullanıcı Adı", "Username");
+            txtSifre.Hint = Dil.SelectText("Şifre", "Password");
+            btnOgrenciEkle.Text = Dil.SelectText("Öğrenci Ekle", "Add Student");
+            btnSifreSifirla.Text = Dil.SelectText("Şifreyi Sıfırla", "Reset Password");
             btnDil.Text = Dil.ButonYazisi;
 
-            Dil.SutunBasligi(dgvOgrenciler, "Ad Soyad", "Full Name");
-            Dil.SutunBasligi(dgvOgrenciler, "Kullanıcı Adı", "Username");
+            Dil.SetColumnHeader(dgvOgrenciler, "Ad Soyad", "Full Name");
+            Dil.SetColumnHeader(dgvOgrenciler, "Kullanıcı Adı", "Username");
             Invalidate(true);
         }
 
-        private void OgrencileriListele()
+        private void RefreshStudentList()
         {
-            using (var baglanti = Veritabani.BaglantiAc())
+            using (var baglanti = Veritabani.OpenConnection())
             using (var komut = baglanti.CreateCommand())
             {
                 komut.CommandText = @"SELECT Id,
@@ -64,10 +64,10 @@ namespace HomeworkTracker
             }
 
             dgvOgrenciler.Columns["Id"].Visible = false;
-            DiliUygula();
+            ApplyLanguage();
         }
 
-        private void btnOgrenciEkle_Click(object sender, EventArgs e)
+        private void HandleAddStudentClick(object sender, EventArgs e)
         {
             string adSoyad = txtAdSoyad.Text.Trim();
             string kullaniciAdi = txtKullaniciAdi.Text.Trim();
@@ -75,17 +75,17 @@ namespace HomeworkTracker
 
             if (sifre.Length < 4)
             {
-                MessageBox.Show(Dil.Sec("Şifre en az 4 karakter olmalıdır.", "The password must be at least 4 characters."), Dil.Sec("Hata", "Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(Dil.SelectText("Şifre en az 4 karakter olmalıdır.", "The password must be at least 4 characters."), Dil.SelectText("Hata", "Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
             else if(string.IsNullOrEmpty(adSoyad) || string.IsNullOrEmpty(kullaniciAdi) || string.IsNullOrEmpty(sifre))
             {
-                MessageBox.Show(Dil.Sec("Ad Soyad ve Kullanıcı Adı boş bırakılamaz.", "Full name and username cannot be empty."), Dil.Sec("Hata", "Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(Dil.SelectText("Ad Soyad ve Kullanıcı Adı boş bırakılamaz.", "Full name and username cannot be empty."), Dil.SelectText("Hata", "Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
             try
             {
-                using (var baglanti = Veritabani.BaglantiAc())
+                using (var baglanti = Veritabani.OpenConnection())
                 using (var komut = baglanti.CreateCommand())
                 {
                     komut.CommandText = @"INSERT INTO Kullanicilar
@@ -99,23 +99,23 @@ namespace HomeworkTracker
 
                     komut.ExecuteNonQuery();
                 }
-                OgrencileriListele();
+                RefreshStudentList();
                 txtAdSoyad.Clear();
                 txtKullaniciAdi.Clear();
                 txtSifre.Clear();
-                MessageBox.Show(Dil.Sec("Öğrenci başarıyla eklendi.", "Student added successfully."), Dil.Sec("Başarılı", "Success"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(Dil.SelectText("Öğrenci başarıyla eklendi.", "Student added successfully."), Dil.SelectText("Başarılı", "Success"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (SqliteException ex) when (ex.SqliteErrorCode == 19)
             {
-                MessageBox.Show(Dil.Sec("Bu kullanıcı adı zaten mevcut. Lütfen farklı bir kullanıcı adı deneyin.", "This username is already taken. Please try another one."), Dil.Sec("Hata", "Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(Dil.SelectText("Bu kullanıcı adı zaten mevcut. Lütfen farklı bir kullanıcı adı deneyin.", "This username is already taken. Please try another one."), Dil.SelectText("Hata", "Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        private void btnSifreSifirla_Click(object sender, EventArgs e)
+        private void HandleResetPasswordClick(object sender, EventArgs e)
         {
             if (dgvOgrenciler.SelectedRows.Count != 1)
             {
-                MessageBox.Show(Dil.Sec("Lütfen şifresini sıfırlamak istediğiniz öğrenciyi seçin.", "Please select the student whose password you want to reset."), Dil.Sec("Hata", "Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(Dil.SelectText("Lütfen şifresini sıfırlamak istediğiniz öğrenciyi seçin.", "Please select the student whose password you want to reset."), Dil.SelectText("Hata", "Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -123,7 +123,7 @@ namespace HomeworkTracker
 
             if (yeniSifre.Length < 4)
             {
-                MessageBox.Show(Dil.Sec("Yeni şifre en az 4 karakter olmalıdır.", "The new password must be at least 4 characters."), Dil.Sec("Hata", "Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(Dil.SelectText("Yeni şifre en az 4 karakter olmalıdır.", "The new password must be at least 4 characters."), Dil.SelectText("Hata", "Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -132,17 +132,17 @@ namespace HomeworkTracker
             string ad= Convert.ToString(satir.Cells["Ad Soyad"].Value);
 
             DialogResult cevap = MessageBox.Show(
-                Dil.Sec(
+                Dil.SelectText(
                     $"{ad} adlı öğrencinin şifresi değiştirilsin mi?",
                     $"Change the password of {ad}?"),
-                Dil.Sec("Onay", "Confirm"), MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                Dil.SelectText("Onay", "Confirm"), MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
             if (cevap !=DialogResult.Yes)
             {
                 return;
             }
 
-            using (var baglanti = Veritabani.BaglantiAc())
+            using (var baglanti = Veritabani.OpenConnection())
             using (var komut = baglanti.CreateCommand())
             {
                 komut.CommandText = @"UPDATE Kullanicilar
@@ -156,7 +156,7 @@ namespace HomeworkTracker
             }
 
             txtSifre.Clear();
-            MessageBox.Show(Dil.Sec("Şifre başarıyla değiştirildi.", "Password changed successfully."), Dil.Sec("Başarılı", "Success"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(Dil.SelectText("Şifre başarıyla değiştirildi.", "Password changed successfully."), Dil.SelectText("Başarılı", "Success"), MessageBoxButtons.OK, MessageBoxIcon.Information);
 
         }
     }

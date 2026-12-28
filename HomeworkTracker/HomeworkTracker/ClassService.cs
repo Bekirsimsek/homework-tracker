@@ -347,7 +347,7 @@ namespace HomeworkTracker
             string sql,
             Action<SqliteCommand> configure)
         {
-            using (var connection = Veritabani.BaglantiAc())
+            using (var connection = Veritabani.OpenConnection())
             using (var command = connection.CreateCommand())
             {
                 command.CommandText = sql;
@@ -369,7 +369,7 @@ namespace HomeworkTracker
             string sql,
             Action<SqliteCommand> configure)
         {
-            using (var connection = Veritabani.BaglantiAc())
+            using (var connection = Veritabani.OpenConnection())
             using (var command = connection.CreateCommand())
             {
                 command.CommandText = sql;

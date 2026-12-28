@@ -13,7 +13,7 @@ namespace HomeworkTracker
         private static readonly string dosyaYolu =
      Path.Combine(AppContext.BaseDirectory, "homework.db");
 
-        public static SqliteConnection BaglantiAc()
+        public static SqliteConnection OpenConnection()
         {
             var baglanti = new SqliteConnection(
                 $"Data Source={dosyaYolu};Foreign Keys=True");
@@ -22,9 +22,9 @@ namespace HomeworkTracker
             return baglanti;
         }
 
-        public static void Hazirla()
+        public static void InitializeDatabase()
         {
-            using (var baglanti = BaglantiAc())
+            using (var baglanti = OpenConnection())
             using (var komut = baglanti.CreateCommand())
             {
                 komut.CommandText = @"
@@ -77,11 +77,11 @@ namespace HomeworkTracker
             ";
                 komut.ExecuteNonQuery();
 
-                OdevlerTablosunuGuncelle(baglanti);
+                UpdateSubmissionSchema(baglanti);
 
                 if (isNewDatabase)
                 {
-                    OrnekOdevEkle(baglanti);
+                    InsertSampleAssignment(baglanti);
                 }
 
                 ClassMigration.Apply(baglanti);
@@ -89,7 +89,7 @@ namespace HomeworkTracker
         }
 
         // Hiç ödev tanımı yoksa denemek için bir tane ekler.
-        private static void OrnekOdevEkle(SqliteConnection baglanti)
+        private static void InsertSampleAssignment(SqliteConnection baglanti)
         {
             using (var komut = baglanti.CreateCommand())
             {
@@ -110,7 +110,7 @@ namespace HomeworkTracker
             }
         }
 
-        private static bool OdevlerSutunVarMi(
+        private static bool HasSubmissionColumn(
     SqliteConnection baglanti,
     SqliteTransaction transaction,
     string sutunAdi)
@@ -133,7 +133,7 @@ namespace HomeworkTracker
             return false;
         }
 
-        private static void OdevlerTablosunuGuncelle(
+        private static void UpdateSubmissionSchema(
     SqliteConnection baglanti)
         {
             using (var transaction = baglanti.BeginTransaction())
@@ -141,7 +141,7 @@ namespace HomeworkTracker
             {
                 komut.Transaction = transaction;
 
-                if (!OdevlerSutunVarMi(baglanti, transaction, "OdevTanimId"))
+                if (!HasSubmissionColumn(baglanti, transaction, "OdevTanimId"))
                 {
                     komut.CommandText = @"
                 ALTER TABLE Odevler
@@ -151,7 +151,7 @@ namespace HomeworkTracker
                     komut.ExecuteNonQuery();
                 }
 
-                if (!OdevlerSutunVarMi(baglanti, transaction, "TeslimAciklamasi"))
+                if (!HasSubmissionColumn(baglanti, transaction, "TeslimAciklamasi"))
                 {
                     komut.CommandText = @"
                 ALTER TABLE Odevler

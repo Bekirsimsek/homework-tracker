@@ -10,7 +10,7 @@ namespace HomeworkTracker
 {
     internal static class PdfYardimci
     {
-        public static void Ac(string dosyaAdi, byte[] dosya)
+        public static void OpenPdf(string dosyaAdi, byte[] dosya)
         {
             string klasor = Path.Combine(
                Path.GetTempPath(), Guid.NewGuid().ToString());

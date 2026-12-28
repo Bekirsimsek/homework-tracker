@@ -145,7 +145,7 @@ namespace HomeworkTracker
             analyticsClassPicker = new MaterialComboBox
             {
                 Name = "analyticsClassPicker",
-                Hint = Dil.Sec("Sınıf", "Class"),
+                Hint = Dil.SelectText("Sınıf", "Class"),
                 Dock = DockStyle.Fill,
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Margin = new Padding(0)
@@ -266,28 +266,28 @@ namespace HomeworkTracker
             if (tabAnalytics == null)
                 return;
 
-            tabAnalytics.Text = Dil.Sec(
+            tabAnalytics.Text = Dil.SelectText(
                 "Raporlar", "Analytics & Reports");
 
-            analyticsTitles[0].Text = Dil.Sec(
+            analyticsTitles[0].Text = Dil.SelectText(
                 "Toplam Ödev", "Total Assignments");
 
-            analyticsTitles[1].Text = Dil.Sec(
+            analyticsTitles[1].Text = Dil.SelectText(
                 "Toplam Teslim", "Total Submissions");
 
-            analyticsTitles[2].Text = Dil.Sec(
+            analyticsTitles[2].Text = Dil.SelectText(
                 "Puan Bekleyen", "Ungraded");
 
-            analyticsTitles[3].Text = Dil.Sec(
+            analyticsTitles[3].Text = Dil.SelectText(
                 "Puan Ortalaması", "Average Grade");
 
-            analyticsTitles[4].Text = Dil.Sec(
+            analyticsTitles[4].Text = Dil.SelectText(
                 "Teslim Durumu", "Submission Status");
 
-            analyticsTitles[5].Text = Dil.Sec(
+            analyticsTitles[5].Text = Dil.SelectText(
                 "Puan Dağılımı", "Grade Distribution");
 
-            analyticsTitles[6].Text = Dil.Sec(
+            analyticsTitles[6].Text = Dil.SelectText(
                 "Ödevlere Göre Ortalama",
                 "Average Grade by Assignment");
 
@@ -345,11 +345,11 @@ namespace HomeworkTracker
                 ClearChart(averageGradeChart);
 
                 MessageBox.Show(
-                    Dil.Sec(
+                    Dil.SelectText(
                         "Rapor yüklenemedi: ",
                         "Report could not be loaded: ")
                     + ex.Message,
-                    Dil.Sec("Hata", "Error"),
+                    Dil.SelectText("Hata", "Error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
@@ -372,7 +372,7 @@ namespace HomeworkTracker
 
             chart.Titles.Add(new Title
             {
-                Text = Dil.Sec(
+                Text = Dil.SelectText(
                     "Görüntülenecek veri yok",
                     "No data available"),
 
@@ -418,10 +418,10 @@ namespace HomeworkTracker
                            + report.MissingSubmissions;
 
             string submittedText =
-                Dil.Sec("Teslim Edildi", "Submitted");
+                Dil.SelectText("Teslim Edildi", "Submitted");
 
             string missingText =
-                Dil.Sec("Teslim Edilmedi", "Not Submitted");
+                Dil.SelectText("Teslim Edilmedi", "Not Submitted");
 
             int submittedIndex = series.Points.AddXY(
                 submittedText, report.TotalSubmissions);
@@ -597,7 +597,7 @@ namespace HomeworkTracker
 
             averageGradeChart.Series.Add(series);
         }
-        private void FormOgretmen_Load(object sender, EventArgs e)
+        private void HandleTeacherFormLoad(object sender, EventArgs e)
         {
 
         }
@@ -635,7 +635,7 @@ namespace HomeworkTracker
 
                 options.Rows.Add(
                     0L,
-                    Dil.Sec("Tüm Sınıflar", "All Classes"));
+                    Dil.SelectText("Tüm Sınıflar", "All Classes"));
 
                 DataTable classes =
                     ClassService.GetClasses(ogretmenId);
@@ -648,7 +648,7 @@ namespace HomeworkTracker
                 }
 
                 analyticsClassPicker.Hint =
-                    Dil.Sec("Sınıf", "Class");
+                    Dil.SelectText("Sınıf", "Class");
 
                 analyticsClassPicker.DisplayMember = "ClassName";
                 analyticsClassPicker.ValueMember = "ClassId";

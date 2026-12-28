@@ -161,7 +161,7 @@
             this.btnCikis.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Outlined;
             this.btnCikis.UseAccentColor = false;
             this.btnCikis.UseVisualStyleBackColor = true;
-            this.btnCikis.Click += new System.EventHandler(this.btnCikis_Click);
+            this.btnCikis.Click += new System.EventHandler(this.HandleLogOutClick);
             // 
             // secSekmeler
             // 
@@ -794,7 +794,7 @@
             this.chkPuansiz.TabIndex = 2;
             this.chkPuansiz.Text = "\tSadece puanlanmayanlar";
             this.chkPuansiz.UseVisualStyleBackColor = true;
-            this.chkPuansiz.CheckedChanged += new System.EventHandler(this.chkPuansiz_CheckedChanged);
+            this.chkPuansiz.CheckedChanged += new System.EventHandler(this.HandleUngradedFilterChanged);
             // 
             // btnEtmeyenler
             // 
@@ -815,7 +815,7 @@
             this.btnEtmeyenler.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Outlined;
             this.btnEtmeyenler.UseAccentColor = false;
             this.btnEtmeyenler.UseVisualStyleBackColor = true;
-            this.btnEtmeyenler.Click += new System.EventHandler(this.btnEtmeyenler_Click);
+            this.btnEtmeyenler.Click += new System.EventHandler(this.HandleShowMissingSubmissionsClick);
             // 
             // btnOgrenciler
             // 
@@ -837,7 +837,7 @@
             this.btnOgrenciler.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Outlined;
             this.btnOgrenciler.UseAccentColor = false;
             this.btnOgrenciler.UseVisualStyleBackColor = true;
-            this.btnOgrenciler.Click += new System.EventHandler(this.btnOgrenciler_Click);
+            this.btnOgrenciler.Click += new System.EventHandler(this.HandleOpenStudentsClick);
             // 
             // btnDil
             // 
@@ -859,7 +859,7 @@
             this.btnDil.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Outlined;
             this.btnDil.UseAccentColor = false;
             this.btnDil.UseVisualStyleBackColor = true;
-            this.btnDil.Click += new System.EventHandler(this.btnDil_Click);
+            this.btnDil.Click += new System.EventHandler(this.HandleLanguageButtonClick);
             // 
             // FormOgretmen
             // 

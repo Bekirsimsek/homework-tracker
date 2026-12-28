@@ -41,7 +41,7 @@ namespace HomeworkTracker
 
 
 
-            DiliUygula();
+            ApplyLanguage();
 
             // Renkleri giriş ekranı ayarladı, burada aynı tema kullanılıyor.
             var tema = MaterialSkinManager.Instance;
@@ -49,9 +49,9 @@ namespace HomeworkTracker
             tema.AddFormToManage(this);
             FormClosed += (sender, e) => tema.RemoveFormToManage(this);
 
-            TabloyuDuzenle(dgvOdevler);
-            TabloyuDuzenle(dgvTeslimler);
-            dgvOdevler.CellFormatting += DurumuRenklendir;
+            ConfigureGrid(dgvOdevler);
+            ConfigureGrid(dgvTeslimler);
+            dgvOdevler.CellFormatting += FormatAssignmentStatusCell;
 
             dtpBaslangic.Value = DateTime.Now;
             dtpBitis.Value = DateTime.Now.AddDays(7);
@@ -59,37 +59,37 @@ namespace HomeworkTracker
             // Yapıcıda doldurulursa gizlenen Id sütunu yeniden görünebiliyor.
             Load += (sender, e) =>
             {
-                OdevleriListele();
-                TeslimleriListele();
+                RefreshAssignmentList();
+                RefreshSubmissionList();
             };
 
-            dgvOdevler.SelectionChanged += OdevSecimiDegisti;
+            dgvOdevler.SelectionChanged += HandleAssignmentSelectionChanged;
 
             btnTemizle.Click += (sender, e) =>
-                OdevFormunuTemizle();
+                ClearAssignmentForm();
 
             Shown += (sender, e) =>
-                OdevFormunuTemizle();
+                ClearAssignmentForm();
 
-            btnOdevEkle.Click += btnOdevEkle_Click;
-            btnOdevGuncelle.Click += btnOdevGuncelle_Click;
-            btnOdevSil.Click += btnOdevSil_Click;
-            dgvTeslimler.SelectionChanged += TeslimSecimiDegisti;
+            btnOdevEkle.Click += HandleCreateAssignmentClick;
+            btnOdevGuncelle.Click += HandleUpdateAssignmentClick;
+            btnOdevSil.Click += HandleDeleteAssignmentClick;
+            dgvTeslimler.SelectionChanged += HandleSubmissionSelectionChanged;
 
-            btnPuanKaydet.Click += btnPuanKaydet_Click;
-            btnPdfAc.Click += btnPdfAc_Click;
-            btnPdfIndir.Click += btnPdfIndir_Click;
+            btnPuanKaydet.Click += HandleSaveGradeClick;
+            btnPdfAc.Click += HandleOpenPdfClick;
+            btnPdfIndir.Click += HandleDownloadPdfClick;
 
             tabOgretmen.SelectedIndexChanged += (sender, e) =>
             {
                 if (tabOgretmen.SelectedTab == tabTeslimler)
                 {
-                    TeslimleriListele(true);
+                    RefreshSubmissionList(true);
                 }
             };
         }
 
-        private void TabloyuDuzenle(DataGridView tablo)
+        private void ConfigureGrid(DataGridView tablo)
         {
             Color anaRenk = MaterialSkinManager.Instance.ColorScheme.PrimaryColor;
 
@@ -115,24 +115,24 @@ namespace HomeworkTracker
         }
 
         // "Durum" sütununu ödevin durumuna göre renklendirir.
-        private void DurumuRenklendir(object sender, DataGridViewCellFormattingEventArgs e)
+        private void FormatAssignmentStatusCell(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (dgvOdevler.Columns[e.ColumnIndex].Name != "Durum")
                 return;
 
             string durum = Convert.ToString(e.Value);
             Color renk = Color.DarkOrange; // Yaklaşan
-            string yazi = Dil.Sec("Yaklaşan", "Upcoming");
+            string yazi = Dil.SelectText("Yaklaşan", "Upcoming");
 
             if (durum == "Aktif")
             {
                 renk = Color.Green;
-                yazi = Dil.Sec("Aktif", "Active");
+                yazi = Dil.SelectText("Aktif", "Active");
             }
             else if (durum == "Süresi Doldu")
             {
                 renk = Color.Firebrick;
-                yazi = Dil.Sec("Süresi Doldu", "Expired");
+                yazi = Dil.SelectText("Süresi Doldu", "Expired");
             }
 
             // Tablodaki veri Türkçe kalır, sadece ekranda görünen yazı çevrilir.
@@ -142,43 +142,43 @@ namespace HomeworkTracker
             e.CellStyle.SelectionForeColor = renk;
         }
 
-        private void btnDil_Click(object sender, EventArgs e)
+        private void HandleLanguageButtonClick(object sender, EventArgs e)
         {
-            Dil.Degistir();
-            DiliUygula();
-            TeslimleriListele(true); // özet yazısı yenilensin
+            Dil.ToggleLanguage();
+            ApplyLanguage();
+            RefreshSubmissionList(true); // özet yazısı yenilensin
         }
 
         // Ekrandaki yazıları seçili dile göre yeniden yazar.
-        private void DiliUygula()
+        private void ApplyLanguage()
         {
-            Text = Dil.Sec("Ödev Takip - Öğretmen", "Homework Tracker - Teacher");
-            lblHosgeldin.Text = Dil.Sec("Hoş geldin, ", "Welcome, ") + adSoyad;
-            tabOdevler.Text = Dil.Sec("Ödevler", "Assignments");
-            tabTeslimler.Text = Dil.Sec("Teslimler", "Submissions");
-            lblOdevListesi.Text = Dil.Sec("Ödev Listesi", "Assignment List");
-            lblOdevDetay.Text = Dil.Sec("Ödev Bilgileri", "Assignment Details");
-            txtOdevBaslik.Hint = Dil.Sec("Başlık", "Title");
-            txtOdevAciklama.Hint = Dil.Sec("Açıklama", "Description");
-            lblBaslangic.Text = Dil.Sec("Başlangıç", "Start");
-            lblBitis.Text = Dil.Sec("Son Teslim", "Due Date");
-            btnOdevEkle.Text = Dil.Sec("Ödev Oluştur", "Create");
-            btnOdevGuncelle.Text = Dil.Sec("Güncelle", "Update");
-            btnOdevSil.Text = Dil.Sec("Sil", "Delete");
-            btnTemizle.Text = Dil.Sec("Temizle", "Clear");
-            btnEtmeyenler.Text = Dil.Sec("Teslim Etmeyenler", "Not Submitted");
-            chkPuansiz.Text = Dil.Sec("Sadece puanlanmayanlar", "Ungraded only");
-            lblTeslimDetay.Text = Dil.Sec("Teslim Detayı ve Puanlama", "Submission Details and Grading");
-            txtTeslimDetayAciklama.Hint = Dil.Sec("Öğrencinin Açıklaması", "Student's Note");
-            btnPdfAc.Text = Dil.Sec("PDF Aç", "Open PDF");
-            btnPdfIndir.Text = Dil.Sec("PDF İndir", "Download PDF");
-            lblPuan.Text = Dil.Sec("Puan (0-100)", "Grade (0-100)");
-            btnPuanKaydet.Text = Dil.Sec("Puanı Kaydet", "Save Grade");
-            btnOgrenciler.Text = Dil.Sec("Öğrenciler", "Students");
-            btnCikis.Text = Dil.Sec("Çıkış Yap", "Log Out");
+            Text = Dil.SelectText("Ödev Takip - Öğretmen", "Homework Tracker - Teacher");
+            lblHosgeldin.Text = Dil.SelectText("Hoş geldin, ", "Welcome, ") + adSoyad;
+            tabOdevler.Text = Dil.SelectText("Ödevler", "Assignments");
+            tabTeslimler.Text = Dil.SelectText("Teslimler", "Submissions");
+            lblOdevListesi.Text = Dil.SelectText("Ödev Listesi", "Assignment List");
+            lblOdevDetay.Text = Dil.SelectText("Ödev Bilgileri", "Assignment Details");
+            txtOdevBaslik.Hint = Dil.SelectText("Başlık", "Title");
+            txtOdevAciklama.Hint = Dil.SelectText("Açıklama", "Description");
+            lblBaslangic.Text = Dil.SelectText("Başlangıç", "Start");
+            lblBitis.Text = Dil.SelectText("Son Teslim", "Due Date");
+            btnOdevEkle.Text = Dil.SelectText("Ödev Oluştur", "Create");
+            btnOdevGuncelle.Text = Dil.SelectText("Güncelle", "Update");
+            btnOdevSil.Text = Dil.SelectText("Sil", "Delete");
+            btnTemizle.Text = Dil.SelectText("Temizle", "Clear");
+            btnEtmeyenler.Text = Dil.SelectText("Teslim Etmeyenler", "Not Submitted");
+            chkPuansiz.Text = Dil.SelectText("Sadece puanlanmayanlar", "Ungraded only");
+            lblTeslimDetay.Text = Dil.SelectText("Teslim Detayı ve Puanlama", "Submission Details and Grading");
+            txtTeslimDetayAciklama.Hint = Dil.SelectText("Öğrencinin Açıklaması", "Student's Note");
+            btnPdfAc.Text = Dil.SelectText("PDF Aç", "Open PDF");
+            btnPdfIndir.Text = Dil.SelectText("PDF İndir", "Download PDF");
+            lblPuan.Text = Dil.SelectText("Puan (0-100)", "Grade (0-100)");
+            btnPuanKaydet.Text = Dil.SelectText("Puanı Kaydet", "Save Grade");
+            btnOgrenciler.Text = Dil.SelectText("Öğrenciler", "Students");
+            btnCikis.Text = Dil.SelectText("Çıkış Yap", "Log Out");
             btnDil.Text = Dil.ButonYazisi;
 
-            OdevSutunlariniCevir();
+            LocalizeAssignmentColumns();
             ApplyAnalyticsLanguage();
             ApplyClassManagementLanguage();
             ApplyAssignmentClassLanguage();
@@ -187,32 +187,32 @@ namespace HomeworkTracker
             Invalidate(true);
         }
 
-        private void OdevSutunlariniCevir()
+        private void LocalizeAssignmentColumns()
         {
-            Dil.SutunBasligi(dgvOdevler, "Başlık", "Title");
-            Dil.SutunBasligi(dgvOdevler, "Açıklama", "Description");
-            Dil.SutunBasligi(dgvOdevler, "Başlangıç", "Start");
-            Dil.SutunBasligi(dgvOdevler, "Son Teslim", "Due Date");
-            Dil.SutunBasligi(dgvOdevler, "Durum", "Status");
-            Dil.SutunBasligi(dgvOdevler, "Teslim Sayısı", "Submissions");
+            Dil.SetColumnHeader(dgvOdevler, "Başlık", "Title");
+            Dil.SetColumnHeader(dgvOdevler, "Açıklama", "Description");
+            Dil.SetColumnHeader(dgvOdevler, "Başlangıç", "Start");
+            Dil.SetColumnHeader(dgvOdevler, "Son Teslim", "Due Date");
+            Dil.SetColumnHeader(dgvOdevler, "Durum", "Status");
+            Dil.SetColumnHeader(dgvOdevler, "Teslim Sayısı", "Submissions");
 
             if (dgvOdevler.Columns.Contains("ClassName"))
             {
                 dgvOdevler.Columns["ClassName"].HeaderText =
-                    Dil.Sec("Sınıf", "Class");
+                    Dil.SelectText("Sınıf", "Class");
             }
         }
 
-        private void btnCikis_Click(object sender, EventArgs e)
+        private void HandleLogOutClick(object sender, EventArgs e)
         {
             Close();
         }
 
-        private void OdevleriListele()
+        private void RefreshAssignmentList()
         {
             try
             {
-                using (var baglanti = Veritabani.BaglantiAc())
+                using (var baglanti = Veritabani.OpenConnection())
                 using (var komut = baglanti.CreateCommand())
                 {
                     komut.CommandText = @"
@@ -266,22 +266,22 @@ namespace HomeworkTracker
 
                         dgvOdevler.Columns["AssignmentId"].Visible = false;
                         dgvOdevler.Columns["ClassId"].Visible = false;
-                        OdevSutunlariniCevir();
-                        OdevFormunuTemizle();
+                        LocalizeAssignmentColumns();
+                        ClearAssignmentForm();
                     }
                 }
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    Dil.Sec("Ödevler yüklenemedi: ", "Assignments could not be loaded: ") + ex.Message,
-                    Dil.Sec("Hata", "Error"),
+                    Dil.SelectText("Ödevler yüklenemedi: ", "Assignments could not be loaded: ") + ex.Message,
+                    Dil.SelectText("Hata", "Error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
         }
 
-        private void btnOdevEkle_Click(object sender, EventArgs e)
+        private void HandleCreateAssignmentClick(object sender, EventArgs e)
         {
             string baslik = txtOdevBaslik.Text.Trim();
 
@@ -292,11 +292,11 @@ namespace HomeworkTracker
             if (!classId.HasValue)
             {
                 MessageBox.Show(
-                    Dil.Sec(
+                    Dil.SelectText(
                         "Lütfen bir sınıf seçin.",
                         "Please select a class."),
 
-                    Dil.Sec("Uyarı", "Warning"),
+                    Dil.SelectText("Uyarı", "Warning"),
 
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -308,11 +308,11 @@ namespace HomeworkTracker
                 || string.IsNullOrWhiteSpace(aciklama))
             {
                 MessageBox.Show(
-                    Dil.Sec(
+                    Dil.SelectText(
                         "Lütfen başlık ve açıklama girin.",
                         "Please enter a title and description."),
 
-                    Dil.Sec("Uyarı", "Warning"),
+                    Dil.SelectText("Uyarı", "Warning"),
 
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -323,11 +323,11 @@ namespace HomeworkTracker
             if (dtpBitis.Value < dtpBaslangic.Value)
             {
                 MessageBox.Show(
-                    Dil.Sec(
+                    Dil.SelectText(
                         "Son teslim tarihi başlangıçtan önce olamaz.",
                         "The due date cannot be earlier than the start date."),
 
-                    Dil.Sec("Uyarı", "Warning"),
+                    Dil.SelectText("Uyarı", "Warning"),
 
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -337,7 +337,7 @@ namespace HomeworkTracker
 
             try
             {
-                using (var baglanti = Veritabani.BaglantiAc())
+                using (var baglanti = Veritabani.OpenConnection())
                 using (var komut = baglanti.CreateCommand())
                 {
                     komut.CommandText = @"
@@ -396,11 +396,11 @@ namespace HomeworkTracker
                     if (komut.ExecuteNonQuery() != 1)
                     {
                         MessageBox.Show(
-                            Dil.Sec(
+                            Dil.SelectText(
                                 "Seçilen sınıf geçersiz.",
                                 "The selected class is invalid."),
 
-                            Dil.Sec("Uyarı", "Warning"),
+                            Dil.SelectText("Uyarı", "Warning"),
 
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Warning);
@@ -409,14 +409,14 @@ namespace HomeworkTracker
                     }
                 }
 
-                OdevleriListele();
+                RefreshAssignmentList();
 
                 MessageBox.Show(
-                    Dil.Sec(
+                    Dil.SelectText(
                         "Ödev oluşturuldu.",
                         "Assignment created."),
 
-                    Dil.Sec("Başarılı", "Success"),
+                    Dil.SelectText("Başarılı", "Success"),
 
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
@@ -424,12 +424,12 @@ namespace HomeworkTracker
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    Dil.Sec(
+                    Dil.SelectText(
                         "Ödev oluşturulamadı: ",
                         "Assignment could not be created: ")
                     + ex.Message,
 
-                    Dil.Sec("Hata", "Error"),
+                    Dil.SelectText("Hata", "Error"),
 
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
@@ -437,7 +437,7 @@ namespace HomeworkTracker
         }
 
 
-        private void OdevSecimiDegisti(object sender, EventArgs e)
+        private void HandleAssignmentSelectionChanged(object sender, EventArgs e)
         {
             seciliOdevId = null;
             ResetAssignmentClassSelection();
@@ -480,7 +480,7 @@ namespace HomeworkTracker
         }
 
 
-        private void OdevFormunuTemizle()
+        private void ClearAssignmentForm()
         {
             dgvOdevler.ClearSelection();
 
@@ -499,7 +499,7 @@ namespace HomeworkTracker
         }
 
 
-        private void btnOdevGuncelle_Click(object sender, EventArgs e)
+        private void HandleUpdateAssignmentClick(object sender, EventArgs e)
         {
             if (!seciliOdevId.HasValue)
                 return;
@@ -511,8 +511,8 @@ namespace HomeworkTracker
                 string.IsNullOrWhiteSpace(aciklama))
             {
                 MessageBox.Show(
-                    Dil.Sec("Lütfen başlık ve açıklama girin.", "Please enter a title and description."),
-                    Dil.Sec("Uyarı", "Warning"),
+                    Dil.SelectText("Lütfen başlık ve açıklama girin.", "Please enter a title and description."),
+                    Dil.SelectText("Uyarı", "Warning"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
 
@@ -522,8 +522,8 @@ namespace HomeworkTracker
             if (dtpBitis.Value < dtpBaslangic.Value)
             {
                 MessageBox.Show(
-                    Dil.Sec("Son teslim tarihi başlangıçtan önce olamaz.", "The due date cannot be earlier than the start date."),
-                    Dil.Sec("Uyarı", "Warning"),
+                    Dil.SelectText("Son teslim tarihi başlangıçtan önce olamaz.", "The due date cannot be earlier than the start date."),
+                    Dil.SelectText("Uyarı", "Warning"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
 
@@ -532,7 +532,7 @@ namespace HomeworkTracker
 
             try
             {
-                using (var baglanti = Veritabani.BaglantiAc())
+                using (var baglanti = Veritabani.OpenConnection())
                 using (var islem = baglanti.BeginTransaction())
                 {
                     using (var komut = baglanti.CreateCommand())
@@ -588,8 +588,8 @@ namespace HomeworkTracker
                             islem.Rollback();
 
                             MessageBox.Show(
-                                Dil.Sec("Ödev güncellenemedi. Yapılmış teslimler yeni tarihlerin dışında kalıyor olabilir.", "The assignment could not be updated. Existing submissions may fall outside the new dates."),
-                                Dil.Sec("Uyarı", "Warning"),
+                                Dil.SelectText("Ödev güncellenemedi. Yapılmış teslimler yeni tarihlerin dışında kalıyor olabilir.", "The assignment could not be updated. Existing submissions may fall outside the new dates."),
+                                Dil.SelectText("Uyarı", "Warning"),
                                 MessageBoxButtons.OK,
                                 MessageBoxIcon.Warning);
 
@@ -618,32 +618,32 @@ namespace HomeworkTracker
                     islem.Commit();
                 }
 
-                OdevleriListele();
+                RefreshAssignmentList();
 
                 MessageBox.Show(
-                    Dil.Sec("Ödev güncellendi.", "Assignment updated."),
-                    Dil.Sec("Başarılı", "Success"),
+                    Dil.SelectText("Ödev güncellendi.", "Assignment updated."),
+                    Dil.SelectText("Başarılı", "Success"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    Dil.Sec("Ödev güncellenemedi: ", "Assignment could not be updated: ") + ex.Message,
-                    Dil.Sec("Hata", "Error"),
+                    Dil.SelectText("Ödev güncellenemedi: ", "Assignment could not be updated: ") + ex.Message,
+                    Dil.SelectText("Hata", "Error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
         }
 
-        private void btnOdevSil_Click(object sender, EventArgs e)
+        private void HandleDeleteAssignmentClick(object sender, EventArgs e)
         {
             if (!seciliOdevId.HasValue)
                 return;
 
             DialogResult sonuc = MessageBox.Show(
-                Dil.Sec("Bu ödevi silmek istediğinize emin misiniz?", "Are you sure you want to delete this assignment?"),
-                Dil.Sec("Silme Onayı", "Confirm Delete"),
+                Dil.SelectText("Bu ödevi silmek istediğinize emin misiniz?", "Are you sure you want to delete this assignment?"),
+                Dil.SelectText("Silme Onayı", "Confirm Delete"),
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question,
                 MessageBoxDefaultButton.Button2);
@@ -653,7 +653,7 @@ namespace HomeworkTracker
 
             try
             {
-                using (var baglanti = Veritabani.BaglantiAc())
+                using (var baglanti = Veritabani.OpenConnection())
                 using (var komut = baglanti.CreateCommand())
                 {
                     komut.CommandText = @"
@@ -676,36 +676,36 @@ namespace HomeworkTracker
                     if (komut.ExecuteNonQuery() != 1)
                     {
                         MessageBox.Show(
-                            Dil.Sec("Ödev silinemedi. Bu ödeve teslim yapılmış olabilir.", "The assignment could not be deleted. It may have submissions."),
-                            Dil.Sec("Uyarı", "Warning"),
+                            Dil.SelectText("Ödev silinemedi. Bu ödeve teslim yapılmış olabilir.", "The assignment could not be deleted. It may have submissions."),
+                            Dil.SelectText("Uyarı", "Warning"),
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Warning);
 
-                        OdevleriListele();
+                        RefreshAssignmentList();
                         return;
                     }
                 }
 
-                OdevleriListele();
+                RefreshAssignmentList();
 
                 MessageBox.Show(
-                    Dil.Sec("Ödev silindi.", "Assignment deleted."),
-                    Dil.Sec("Başarılı", "Success"),
+                    Dil.SelectText("Ödev silindi.", "Assignment deleted."),
+                    Dil.SelectText("Başarılı", "Success"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    Dil.Sec("Ödev silinemedi: ", "Assignment could not be deleted: ") + ex.Message,
-                    Dil.Sec("Hata", "Error"),
+                    Dil.SelectText("Ödev silinemedi: ", "Assignment could not be deleted: ") + ex.Message,
+                    Dil.SelectText("Hata", "Error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
         }
 
 
-        private void TeslimleriListele(bool refreshClasses = false)
+        private void RefreshSubmissionList(bool refreshClasses = false)
         {
             try
             {
@@ -716,7 +716,7 @@ namespace HomeworkTracker
                     RefreshSubmissionClasses();
                 }
 
-                using (var baglanti = Veritabani.BaglantiAc())
+                using (var baglanti = Veritabani.OpenConnection())
                 using (var komut = baglanti.CreateCommand())
                 {
                     komut.CommandText = @"
@@ -778,7 +778,7 @@ namespace HomeworkTracker
 
                         int toplam = tablo.Rows.Count;
 
-                        lblTeslimListesi.Text = Dil.Sec(
+                        lblTeslimListesi.Text = Dil.SelectText(
                             $"Öğrenci Teslimleri: {toplam} teslim",
                             $"Student Submissions: {toplam} total");
 
@@ -791,7 +791,7 @@ namespace HomeworkTracker
                             else
                                 puanToplam += Convert.ToInt32(row["Puan"]);
                         }
-                        lblTeslimListesi.Text += Dil.Sec(
+                        lblTeslimListesi.Text += Dil.SelectText(
                             $", {puansiz} puansız teslim",
                             $", {puansiz} ungraded");
 
@@ -800,17 +800,17 @@ namespace HomeworkTracker
                         if (puanli > 0)
                         {
                             double ortalama =(double) puanToplam / puanli;
-                            lblTeslimListesi.Text += Dil.Sec(
+                            lblTeslimListesi.Text += Dil.SelectText(
                                 $", {ortalama:F1} puan ortalaması",
                                 $", average grade {ortalama:F1}");
                         }
 
-                        dgvTeslimler.Columns["ClassName"].HeaderText = Dil.Sec("Sınıf", "Class");
-                        Dil.SutunBasligi(dgvTeslimler, "Öğrenci", "Student");
-                        Dil.SutunBasligi(dgvTeslimler, "Ödev", "Assignment");
-                        Dil.SutunBasligi(dgvTeslimler, "PDF Dosyası", "PDF File");
-                        Dil.SutunBasligi(dgvTeslimler, "Teslim Tarihi", "Submitted At");
-                        Dil.SutunBasligi(dgvTeslimler, "Puan", "Grade");
+                        dgvTeslimler.Columns["ClassName"].HeaderText = Dil.SelectText("Sınıf", "Class");
+                        Dil.SetColumnHeader(dgvTeslimler, "Öğrenci", "Student");
+                        Dil.SetColumnHeader(dgvTeslimler, "Ödev", "Assignment");
+                        Dil.SetColumnHeader(dgvTeslimler, "PDF Dosyası", "PDF File");
+                        Dil.SetColumnHeader(dgvTeslimler, "Teslim Tarihi", "Submitted At");
+                        Dil.SetColumnHeader(dgvTeslimler, "Puan", "Grade");
 
                         dgvTeslimler.Columns["SubmissionId"]
                             .Visible = false;
@@ -819,24 +819,24 @@ namespace HomeworkTracker
                             .Visible = false;
 
                         dgvTeslimler.Columns["Puan"]
-                            .DefaultCellStyle.NullValue = Dil.Sec("Puanlanmadı", "Not Graded");
+                            .DefaultCellStyle.NullValue = Dil.SelectText("Puanlanmadı", "Not Graded");
 
                         dgvTeslimler.ClearSelection();
-                        TeslimSecimiDegisti(dgvTeslimler, EventArgs.Empty);
+                        HandleSubmissionSelectionChanged(dgvTeslimler, EventArgs.Empty);
                     }
                 }
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    Dil.Sec("Teslimler yüklenemedi: ", "Submissions could not be loaded: ") + ex.Message,
-                    Dil.Sec("Hata", "Error"),
+                    Dil.SelectText("Teslimler yüklenemedi: ", "Submissions could not be loaded: ") + ex.Message,
+                    Dil.SelectText("Hata", "Error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
         }
 
-        private void TeslimSecimiDegisti(object sender, EventArgs e)
+        private void HandleSubmissionSelectionChanged(object sender, EventArgs e)
         {
             seciliTeslimId = null;
 
@@ -881,7 +881,7 @@ namespace HomeworkTracker
             btnPdfIndir.Enabled = true;
         }
 
-        private void btnPuanKaydet_Click(object sender, EventArgs e)
+        private void HandleSaveGradeClick(object sender, EventArgs e)
         {
             if (!seciliTeslimId.HasValue)
                 return;
@@ -890,7 +890,7 @@ namespace HomeworkTracker
 
             try
             {
-                using (var baglanti = Veritabani.BaglantiAc())
+                using (var baglanti = Veritabani.OpenConnection())
                 using (var komut = baglanti.CreateCommand())
                 {
                     komut.CommandText = @"
@@ -917,8 +917,8 @@ namespace HomeworkTracker
                     if (komut.ExecuteNonQuery() != 1)
                     {
                         MessageBox.Show(
-                            Dil.Sec("Puan kaydedilemedi.", "The grade could not be saved."),
-                            Dil.Sec("Uyarı", "Warning"),
+                            Dil.SelectText("Puan kaydedilemedi.", "The grade could not be saved."),
+                            Dil.SelectText("Uyarı", "Warning"),
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Warning);
 
@@ -926,28 +926,28 @@ namespace HomeworkTracker
                     }
                 }
 
-                TeslimleriListele();
+                RefreshSubmissionList();
 
                 MessageBox.Show(
-                    Dil.Sec("Puan kaydedildi.", "Grade saved."),
-                    Dil.Sec("Başarılı", "Success"),
+                    Dil.SelectText("Puan kaydedildi.", "Grade saved."),
+                    Dil.SelectText("Başarılı", "Success"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    Dil.Sec("Puan kaydedilemedi: ", "The grade could not be saved: ") + ex.Message,
-                    Dil.Sec("Hata", "Error"),
+                    Dil.SelectText("Puan kaydedilemedi: ", "The grade could not be saved: ") + ex.Message,
+                    Dil.SelectText("Hata", "Error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
         }
 
 
-        private byte[] TeslimPdfGetir(long teslimId, out string dosyaAdi)
+        private byte[] GetSubmissionPdf(long teslimId, out string dosyaAdi)
         {
-            using (var baglanti = Veritabani.BaglantiAc())
+            using (var baglanti = Veritabani.OpenConnection())
             using (var komut = baglanti.CreateCommand())
             {
                 komut.CommandText = @"
@@ -969,7 +969,7 @@ namespace HomeworkTracker
                     if (!okuyucu.Read())
                     {
                         throw new InvalidOperationException(
-                            Dil.Sec("Teslim bulunamadı.", "Submission not found."));
+                            Dil.SelectText("Teslim bulunamadı.", "Submission not found."));
                     }
 
                     dosyaAdi = Path.GetFileName(
@@ -982,7 +982,7 @@ namespace HomeworkTracker
                         Encoding.ASCII.GetString(dosya, 0, 5) != "%PDF-")
                     {
                         throw new InvalidDataException(
-                            Dil.Sec("Kayıtlı dosya geçerli bir PDF değil.", "The stored file is not a valid PDF."));
+                            Dil.SelectText("Kayıtlı dosya geçerli bir PDF değil.", "The stored file is not a valid PDF."));
                     }
 
                     return dosya;
@@ -990,7 +990,7 @@ namespace HomeworkTracker
             }
         }
 
-        private void btnPdfAc_Click(object sender, EventArgs e)
+        private void HandleOpenPdfClick(object sender, EventArgs e)
         {
             if (!seciliTeslimId.HasValue)
                 return;
@@ -999,7 +999,7 @@ namespace HomeworkTracker
             {
                 string dosyaAdi;
 
-                byte[] dosya = TeslimPdfGetir(
+                byte[] dosya = GetSubmissionPdf(
                     seciliTeslimId.Value, out dosyaAdi);
 
                 string geciciYol = Path.Combine(
@@ -1018,14 +1018,14 @@ namespace HomeworkTracker
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    Dil.Sec("PDF açılamadı: ", "The PDF could not be opened: ") + ex.Message,
-                    Dil.Sec("Hata", "Error"),
+                    Dil.SelectText("PDF açılamadı: ", "The PDF could not be opened: ") + ex.Message,
+                    Dil.SelectText("Hata", "Error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
         }
 
-        private void btnPdfIndir_Click(object sender, EventArgs e)
+        private void HandleDownloadPdfClick(object sender, EventArgs e)
         {
             if (!seciliTeslimId.HasValue)
                 return;
@@ -1034,19 +1034,19 @@ namespace HomeworkTracker
             {
                 string dosyaAdi;
 
-                byte[] dosya = TeslimPdfGetir(
+                byte[] dosya = GetSubmissionPdf(
                     seciliTeslimId.Value, out dosyaAdi);
 
                 using (SaveFileDialog pencere = new SaveFileDialog())
                 {
-                    pencere.Filter = Dil.Sec("PDF Dosyaları (*.pdf)|*.pdf", "PDF Files (*.pdf)|*.pdf");
+                    pencere.Filter = Dil.SelectText("PDF Dosyaları (*.pdf)|*.pdf", "PDF Files (*.pdf)|*.pdf");
                     pencere.DefaultExt = "pdf";
                     pencere.AddExtension = true;
                     pencere.OverwritePrompt = true;
 
                     pencere.FileName =
                         string.IsNullOrWhiteSpace(dosyaAdi)
-                        ? Dil.Sec("Teslim.pdf", "Submission.pdf")
+                        ? Dil.SelectText("Teslim.pdf", "Submission.pdf")
                         : Path.GetFileNameWithoutExtension(dosyaAdi)
                             + ".pdf";
 
@@ -1057,38 +1057,38 @@ namespace HomeworkTracker
                 }
 
                 MessageBox.Show(
-                    Dil.Sec("PDF kaydedildi.", "PDF saved."),
-                    Dil.Sec("Başarılı", "Success"),
+                    Dil.SelectText("PDF kaydedildi.", "PDF saved."),
+                    Dil.SelectText("Başarılı", "Success"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    Dil.Sec("PDF kaydedilemedi: ", "The PDF could not be saved: ") + ex.Message,
-                    Dil.Sec("Hata", "Error"),
+                    Dil.SelectText("PDF kaydedilemedi: ", "The PDF could not be saved: ") + ex.Message,
+                    Dil.SelectText("Hata", "Error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
         }
 
-        private void chkPuansiz_CheckedChanged(object sender, EventArgs e)
+        private void HandleUngradedFilterChanged(object sender, EventArgs e)
         {
-            TeslimleriListele();
+            RefreshSubmissionList();
         }
 
-        private void btnEtmeyenler_Click(object sender, EventArgs e)
+        private void HandleShowMissingSubmissionsClick(object sender, EventArgs e)
         {
             if (!seciliOdevId.HasValue)
             {
                 MessageBox.Show(
-                    Dil.Sec("Önce bir ödev seçmelisiniz.", "Select an assignment first."),
-                    Dil.Sec("Uyarı", "Warning"),
+                    Dil.SelectText("Önce bir ödev seçmelisiniz.", "Select an assignment first."),
+                    Dil.SelectText("Uyarı", "Warning"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 return;
             }
-            using (var baglanti = Veritabani.BaglantiAc())
+            using (var baglanti = Veritabani.OpenConnection())
             using (var komut = baglanti.CreateCommand())
             {
                 komut.CommandText = @"
@@ -1140,23 +1140,23 @@ namespace HomeworkTracker
                 if (isimler.Count == 0)
                 {
                     MessageBox.Show(
-                        Dil.Sec("Tüm öğrenciler ödevi teslim etmiş.", "All students have submitted this assignment."),
-                        Dil.Sec("Bilgi", "Info"),
+                        Dil.SelectText("Tüm öğrenciler ödevi teslim etmiş.", "All students have submitted this assignment."),
+                        Dil.SelectText("Bilgi", "Info"),
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Information);
                     return;
                 }
 
                 MessageBox.Show(
-                    Dil.Sec("Ödevi teslim etmeyen öğrenciler:\n\n", "Students who have not submitted:\n\n") +
+                    Dil.SelectText("Ödevi teslim etmeyen öğrenciler:\n\n", "Students who have not submitted:\n\n") +
                     string.Join("\n", isimler),
-                    Dil.Sec("Bilgi", "Info"),
+                    Dil.SelectText("Bilgi", "Info"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
             }
         }
 
-        private void btnOgrenciler_Click(object sender, EventArgs e)
+        private void HandleOpenStudentsClick(object sender, EventArgs e)
         {
             using (var form = new FormOgrenciler())
             {
@@ -1164,8 +1164,8 @@ namespace HomeworkTracker
             }
 
             // Dil o formda değişmiş olabilir.
-            DiliUygula();
-            TeslimleriListele();
+            ApplyLanguage();
+            RefreshSubmissionList();
         }
 
         private void InitializeSubmissionClassFilter()
@@ -1173,7 +1173,7 @@ namespace HomeworkTracker
             submissionClassPicker = new MaterialComboBox
             {
                 Name = "submissionClassPicker",
-                Hint = Dil.Sec("Sınıf", "Class"),
+                Hint = Dil.SelectText("Sınıf", "Class"),
                 Dock = DockStyle.Fill,
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Margin = new Padding(0, 3, 12, 4)
@@ -1233,7 +1233,7 @@ namespace HomeworkTracker
                 (sender, e) =>
                 {
                     if (!loadingSubmissionClasses)
-                        TeslimleriListele();
+                        RefreshSubmissionList();
                 };
         }
 
@@ -1268,7 +1268,7 @@ namespace HomeworkTracker
 
                 options.Rows.Add(
                     0L,
-                    Dil.Sec("Tüm Sınıflar", "All Classes"));
+                    Dil.SelectText("Tüm Sınıflar", "All Classes"));
 
                 DataTable classes =
                     ClassService.GetClasses(ogretmenId);
@@ -1281,7 +1281,7 @@ namespace HomeworkTracker
                 }
 
                 submissionClassPicker.Hint =
-                    Dil.Sec("Sınıf", "Class");
+                    Dil.SelectText("Sınıf", "Class");
 
                 submissionClassPicker.DisplayMember = "ClassName";
                 submissionClassPicker.ValueMember = "ClassId";

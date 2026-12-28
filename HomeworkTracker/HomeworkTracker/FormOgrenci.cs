@@ -26,7 +26,7 @@ namespace HomeworkTracker
             InitializeComponent();
             ogrenciId = id;
             this.adSoyad = adSoyad;
-            DiliUygula();
+            ApplyLanguage();
 
             // Renkleri giriş ekranı ayarladı, burada aynı tema kullanılıyor.
             var tema = MaterialSkinManager.Instance;
@@ -34,36 +34,36 @@ namespace HomeworkTracker
             tema.AddFormToManage(this);
             FormClosed += (sender, e) => tema.RemoveFormToManage(this);
 
-            TabloyuDuzenle(dgvAktifOdevler);
-            TabloyuDuzenle(dgvSuresiDolanOdevler);
+            ConfigureGrid(dgvAktifOdevler);
+            ConfigureGrid(dgvSuresiDolanOdevler);
 
             // Yapıcıda doldurulursa gizlenen Id sütunu yeniden görünebiliyor.
-            Load += (sender, e) => OdevleriListele();
+            Load += (sender, e) => RefreshAssignmentList();
 
-            dgvAktifOdevler.SelectionChanged += AktifOdevSecimiDegisti;
+            dgvAktifOdevler.SelectionChanged += HandleActiveAssignmentSelectionChanged;
 
             dgvSuresiDolanOdevler.SelectionChanged +=
-                SuresiDolanOdevSecimiDegisti;
+                HandleExpiredAssignmentSelectionChanged;
 
             txtPdfYolu.TextChanged +=
-                (sender, e) => TeslimButonunuGuncelle();
+                (sender, e) => UpdateSubmitButtonState();
 
             txtTeslimAciklamasi.TextChanged +=
-                (sender, e) => TeslimButonunuGuncelle();
+                (sender, e) => UpdateSubmitButtonState();
 
             Shown += (sender, e) =>
             {
                 dgvAktifOdevler.ClearSelection();
                 dgvSuresiDolanOdevler.ClearSelection();
-                TeslimButonunuGuncelle();
+                UpdateSubmitButtonState();
             };
 
-            btnOdevYukle.Click += btnOdevYukle_Click;
+            btnOdevYukle.Click += HandleSubmitAssignmentClick;
         }
 
 
 
-        private void TabloyuDuzenle(DataGridView tablo)
+        private void ConfigureGrid(DataGridView tablo)
         {
             Color anaRenk = MaterialSkinManager.Instance.ColorScheme.PrimaryColor;
 
@@ -87,11 +87,11 @@ namespace HomeworkTracker
             tablo.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
             tablo.DefaultCellStyle.SelectionForeColor = Color.Black;
 
-            tablo.CellFormatting += DurumuRenklendir;
+            tablo.CellFormatting += FormatSubmissionStatusCell;
         }
 
         // "Durum" sütununu teslim edildiyse yeşil, edilmediyse kırmızı yazar.
-        private void DurumuRenklendir(object sender, DataGridViewCellFormattingEventArgs e)
+        private void FormatSubmissionStatusCell(object sender, DataGridViewCellFormattingEventArgs e)
         {
             var tablo = (DataGridView)sender;
 
@@ -99,7 +99,7 @@ namespace HomeworkTracker
 
             // Tablodaki veri Türkçe kalır, sadece ekranda görünen yazı çevrilir.
             if (sutun == "Puan" && Convert.ToString(e.Value) == "Puanlanmadı")
-                e.Value = Dil.Sec("Puanlanmadı", "Not Graded");
+                e.Value = Dil.SelectText("Puanlanmadı", "Not Graded");
 
             if (sutun != "Durum")
                 return;
@@ -108,67 +108,67 @@ namespace HomeworkTracker
             Color renk = teslimEdildi ? Color.Green : Color.Firebrick;
 
             e.Value = teslimEdildi
-                ? Dil.Sec("Teslim Edildi", "Submitted")
-                : Dil.Sec("Teslim Edilmedi", "Not Submitted");
+                ? Dil.SelectText("Teslim Edildi", "Submitted")
+                : Dil.SelectText("Teslim Edilmedi", "Not Submitted");
 
             e.CellStyle.ForeColor = renk;
             e.CellStyle.SelectionForeColor = renk;
         }
 
-        private void btnDil_Click(object sender, EventArgs e)
+        private void HandleLanguageButtonClick(object sender, EventArgs e)
         {
-            Dil.Degistir();
-            DiliUygula();
-            OdevleriListele(); // sütun adları ve kalan süre yenilensin
+            Dil.ToggleLanguage();
+            ApplyLanguage();
+            RefreshAssignmentList(); // sütun adları ve kalan süre yenilensin
         }
 
         // Ekrandaki yazıları seçili dile göre yeniden yazar.
-        private void DiliUygula()
+        private void ApplyLanguage()
         {
-            Text = Dil.Sec("Ödev Takip - Öğrenci", "Homework Tracker - Student");
-            lblHosgeldin.Text = Dil.Sec("Hoş geldin, ", "Welcome, ") + adSoyad;
-            lblAktif.Text = Dil.Sec("Aktif Ödevler", "Active Assignments");
-            lblSuresiDolan.Text = Dil.Sec("Süresi Dolan Ödevler", "Expired Assignments");
-            lblTeslim.Text = Dil.Sec("Ödev Teslimi", "Submit Assignment");
-            txtPdfYolu.Hint = Dil.Sec("PDF Dosyası", "PDF File");
-            txtTeslimAciklamasi.Hint = Dil.Sec("Teslim Açıklaması", "Submission Note");
-            btnDosyaSec.Text = Dil.Sec("PDF Seç", "Choose PDF");
-            btnOdevYukle.Text = Dil.Sec("Ödevi Teslim Et", "Submit");
-            btnTeslimAc.Text = Dil.Sec("Teslimimi Aç", "Open My File");
-            btnCikis.Text = Dil.Sec("Çıkış Yap", "Log Out");
-            ofdPdf.Title = Dil.Sec("Ödev PDF'ini Seç", "Choose Assignment PDF");
-            ofdPdf.Filter = Dil.Sec("PDF Dosyaları (*.pdf)|*.pdf", "PDF Files (*.pdf)|*.pdf");
+            Text = Dil.SelectText("Ödev Takip - Öğrenci", "Homework Tracker - Student");
+            lblHosgeldin.Text = Dil.SelectText("Hoş geldin, ", "Welcome, ") + adSoyad;
+            lblAktif.Text = Dil.SelectText("Aktif Ödevler", "Active Assignments");
+            lblSuresiDolan.Text = Dil.SelectText("Süresi Dolan Ödevler", "Expired Assignments");
+            lblTeslim.Text = Dil.SelectText("Ödev Teslimi", "Submit Assignment");
+            txtPdfYolu.Hint = Dil.SelectText("PDF Dosyası", "PDF File");
+            txtTeslimAciklamasi.Hint = Dil.SelectText("Teslim Açıklaması", "Submission Note");
+            btnDosyaSec.Text = Dil.SelectText("PDF Seç", "Choose PDF");
+            btnOdevYukle.Text = Dil.SelectText("Ödevi Teslim Et", "Submit");
+            btnTeslimAc.Text = Dil.SelectText("Teslimimi Aç", "Open My File");
+            btnCikis.Text = Dil.SelectText("Çıkış Yap", "Log Out");
+            ofdPdf.Title = Dil.SelectText("Ödev PDF'ini Seç", "Choose Assignment PDF");
+            ofdPdf.Filter = Dil.SelectText("PDF Dosyaları (*.pdf)|*.pdf", "PDF Files (*.pdf)|*.pdf");
             btnDil.Text = Dil.ButonYazisi;
             Invalidate(true);
         }
 
-        private void SutunlariCevir(DataGridView tablo)
+        private void LocalizeAssignmentColumns(DataGridView tablo)
         {
-            Dil.SutunBasligi(tablo, "Ödev", "Assignment");
+            Dil.SetColumnHeader(tablo, "Ödev", "Assignment");
 
-            Dil.SutunBasligi(tablo, "Açıklama", "Description");
+            Dil.SetColumnHeader(tablo, "Açıklama", "Description");
 
-            Dil.SutunBasligi(tablo, "Başlangıç", "Start");
+            Dil.SetColumnHeader(tablo, "Başlangıç", "Start");
 
-            Dil.SutunBasligi(tablo, "Son Teslim", "Due Date");
+            Dil.SetColumnHeader(tablo, "Son Teslim", "Due Date");
 
-            Dil.SutunBasligi(tablo, "Durum", "Status");
+            Dil.SetColumnHeader(tablo, "Durum", "Status");
 
-            Dil.SutunBasligi(tablo, "Puan", "Grade");
+            Dil.SetColumnHeader(tablo, "Puan", "Grade");
 
             if (tablo.Columns.Contains("ClassName"))
             {
                 tablo.Columns["ClassName"].HeaderText =
-                    Dil.Sec("Sınıf", "Class");
+                    Dil.SelectText("Sınıf", "Class");
             }
         }
 
-        private void btnCikis_Click(object sender, EventArgs e)
+        private void HandleLogOutClick(object sender, EventArgs e)
         {
             Close();
         }
 
-        private void btnDosyaSec_Click(object sender, EventArgs e)
+        private void HandleChoosePdfClick(object sender, EventArgs e)
         {
             if (ofdPdf.ShowDialog() != DialogResult.OK)
                 return;
@@ -182,21 +182,21 @@ namespace HomeworkTracker
                     txtPdfYolu.Clear();
 
                     MessageBox.Show(
-                        Dil.Sec("PDF dosyası en fazla 10 MB olabilir.", "The PDF file can be at most 10 MB."),
-                        Dil.Sec("Dosya Çok Büyük", "File Too Large"),
+                        Dil.SelectText("PDF dosyası en fazla 10 MB olabilir.", "The PDF file can be at most 10 MB."),
+                        Dil.SelectText("Dosya Çok Büyük", "File Too Large"),
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
 
                     return;
                 }
 
-                if (!PdfGecerliMi(dosyaYolu))
+                if (!IsValidPdf(dosyaYolu))
                 {
                     txtPdfYolu.Clear();
 
                     MessageBox.Show(
-                        Dil.Sec("Lütfen geçerli bir PDF dosyası seçin.", "Please select a valid PDF file."),
-                        Dil.Sec("Geçersiz Dosya", "Invalid File"),
+                        Dil.SelectText("Lütfen geçerli bir PDF dosyası seçin.", "Please select a valid PDF file."),
+                        Dil.SelectText("Geçersiz Dosya", "Invalid File"),
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
 
@@ -210,14 +210,14 @@ namespace HomeworkTracker
                 txtPdfYolu.Clear();
 
                 MessageBox.Show(
-                    Dil.Sec("Dosya okunamadı: ", "File could not be read: ") + ex.Message,
-                    Dil.Sec("Hata", "Error"),
+                    Dil.SelectText("Dosya okunamadı: ", "File could not be read: ") + ex.Message,
+                    Dil.SelectText("Hata", "Error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
         }
 
-        private bool PdfGecerliMi(string dosyaYolu)
+        private bool IsValidPdf(string dosyaYolu)
         {
             if (Path.GetExtension(dosyaYolu).ToLowerInvariant() != ".pdf")
                 return false;
@@ -231,9 +231,9 @@ namespace HomeworkTracker
         }
 
 
-        private DataTable OdevleriGetir(bool aktif, string simdi)
+        private DataTable GetAssignments(bool aktif, string simdi)
         {
-            using (var baglanti = Veritabani.BaglantiAc())
+            using (var baglanti = Veritabani.OpenConnection())
             using (var komut = baglanti.CreateCommand())
             {
                 komut.CommandText = @"
@@ -303,7 +303,7 @@ namespace HomeworkTracker
         }
 
 
-        private void OdevleriListele()
+        private void RefreshAssignmentList()
         {
             try
             {
@@ -311,8 +311,8 @@ namespace HomeworkTracker
                     "yyyy-MM-dd HH:mm:ss",
                     CultureInfo.InvariantCulture);
 
-                DataTable aktifOdevler = OdevleriGetir(true, simdi);
-                DataTable suresiDolanOdevler = OdevleriGetir(false, simdi);
+                DataTable aktifOdevler = GetAssignments(true, simdi);
+                DataTable suresiDolanOdevler = GetAssignments(false, simdi);
 
                 aktifOdevler.Columns.Add("KalanSure");
 
@@ -323,7 +323,7 @@ namespace HomeworkTracker
                     "yyyy-MM-dd HH:mm:ss",
                     CultureInfo.InvariantCulture);
 
-                    satir["KalanSure"] = KalanSureYaz(bitis);
+                    satir["KalanSure"] = FormatTimeRemaining(bitis);
 
                 }
 
@@ -337,10 +337,10 @@ namespace HomeworkTracker
                 dgvAktifOdevler.Columns["AssignmentId"].Visible = false;
                 dgvSuresiDolanOdevler.Columns["AssignmentId"].Visible = false;
 
-                SutunlariCevir(dgvAktifOdevler);
-                SutunlariCevir(dgvSuresiDolanOdevler);
+                LocalizeAssignmentColumns(dgvAktifOdevler);
+                LocalizeAssignmentColumns(dgvSuresiDolanOdevler);
                 dgvAktifOdevler.Columns["KalanSure"].HeaderText =
-                    Dil.Sec("Kalan Süre", "Time Left");
+                    Dil.SelectText("Kalan Süre", "Time Left");
 
                 dgvAktifOdevler.ClearSelection();
                 dgvSuresiDolanOdevler.ClearSelection();
@@ -348,15 +348,15 @@ namespace HomeworkTracker
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    Dil.Sec("Ödevler yüklenemedi: ", "Assignments could not be loaded: ") + ex.Message,
-                    Dil.Sec("Hata", "Error"),
+                    Dil.SelectText("Ödevler yüklenemedi: ", "Assignments could not be loaded: ") + ex.Message,
+                    Dil.SelectText("Hata", "Error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
         }
 
 
-        private void TeslimButonunuGuncelle()
+        private void UpdateSubmitButtonState()
         {
             bool uygunOdev = false;
 
@@ -380,30 +380,30 @@ namespace HomeworkTracker
                 uygunOdev && pdfSecildi && aciklamaGirildi;
         }
 
-        private void AktifOdevSecimiDegisti(object sender, EventArgs e)
+        private void HandleActiveAssignmentSelectionChanged(object sender, EventArgs e)
         {
             if (dgvAktifOdevler.SelectedRows.Count > 0)
             {
                 dgvSuresiDolanOdevler.ClearSelection();
             }
 
-            TeslimButonunuGuncelle();
+            UpdateSubmitButtonState();
         }
 
-        private void SuresiDolanOdevSecimiDegisti(object sender, EventArgs e)
+        private void HandleExpiredAssignmentSelectionChanged(object sender, EventArgs e)
         {
             if (dgvSuresiDolanOdevler.SelectedRows.Count > 0)
             {
                 dgvAktifOdevler.ClearSelection();
             }
 
-            TeslimButonunuGuncelle();
+            UpdateSubmitButtonState();
         }
 
-        private bool OdevTeslimEt(long odevId, string dosyaAdi,
+        private bool SubmitAssignment(long odevId, string dosyaAdi,
     byte[] dosya, string aciklama)
         {
-            using (var baglanti = Veritabani.BaglantiAc())
+            using (var baglanti = Veritabani.OpenConnection())
             using (var komut = baglanti.CreateCommand())
             {
                 komut.CommandText = @"
@@ -472,9 +472,9 @@ AND EXISTS (
             }
         }
 
-        private void btnOdevYukle_Click(object sender, EventArgs e)
+        private void HandleSubmitAssignmentClick(object sender, EventArgs e)
         {
-            TeslimButonunuGuncelle();
+            UpdateSubmitButtonState();
 
             if (!btnOdevYukle.Enabled)
                 return;
@@ -495,21 +495,21 @@ AND EXISTS (
                     txtPdfYolu.Clear();
 
                     MessageBox.Show(
-                        Dil.Sec("PDF dosyası en fazla 10 MB olabilir.", "The PDF file can be at most 10 MB."),
-                        Dil.Sec("Dosya Çok Büyük", "File Too Large"),
+                        Dil.SelectText("PDF dosyası en fazla 10 MB olabilir.", "The PDF file can be at most 10 MB."),
+                        Dil.SelectText("Dosya Çok Büyük", "File Too Large"),
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
 
                     return;
                 }
 
-                if (!PdfGecerliMi(dosyaYolu))
+                if (!IsValidPdf(dosyaYolu))
                 {
                     txtPdfYolu.Clear();
 
                     MessageBox.Show(
-                        Dil.Sec("Lütfen geçerli bir PDF dosyası seçin.", "Please select a valid PDF file."),
-                        Dil.Sec("Geçersiz Dosya", "Invalid File"),
+                        Dil.SelectText("Lütfen geçerli bir PDF dosyası seçin.", "Please select a valid PDF file."),
+                        Dil.SelectText("Geçersiz Dosya", "Invalid File"),
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
 
@@ -518,41 +518,41 @@ AND EXISTS (
 
                 byte[] dosya = File.ReadAllBytes(dosyaYolu);
 
-                if (!OdevTeslimEt(odevId, dosyaAdi, dosya, aciklama))
+                if (!SubmitAssignment(odevId, dosyaAdi, dosya, aciklama))
                 {
                     MessageBox.Show(
-                        Dil.Sec("Ödev teslim edilemedi. Süresi dolmuş ya da daha önce teslim edilmiş olabilir.", "The assignment could not be submitted. It may be expired or already submitted."),
-                        Dil.Sec("Teslim Edilemedi", "Submission Failed"),
+                        Dil.SelectText("Ödev teslim edilemedi. Süresi dolmuş ya da daha önce teslim edilmiş olabilir.", "The assignment could not be submitted. It may be expired or already submitted."),
+                        Dil.SelectText("Teslim Edilemedi", "Submission Failed"),
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
 
-                    OdevleriListele();
+                    RefreshAssignmentList();
                     return;
                 }
 
                 txtPdfYolu.Clear();
                 txtTeslimAciklamasi.Clear();
 
-                OdevleriListele();
-                TeslimButonunuGuncelle();
+                RefreshAssignmentList();
+                UpdateSubmitButtonState();
 
                 MessageBox.Show(
-                    Dil.Sec("Ödev başarıyla teslim edildi.", "Assignment submitted successfully."),
-                    Dil.Sec("Başarılı", "Success"),
+                    Dil.SelectText("Ödev başarıyla teslim edildi.", "Assignment submitted successfully."),
+                    Dil.SelectText("Başarılı", "Success"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    Dil.Sec("Teslim işlemi tamamlanamadı: ", "Submission could not be completed: ") + ex.Message,
-                    Dil.Sec("Hata", "Error"),
+                    Dil.SelectText("Teslim işlemi tamamlanamadı: ", "Submission could not be completed: ") + ex.Message,
+                    Dil.SelectText("Hata", "Error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
         }
 
-        private void btnTeslimAc_Click(object sender, EventArgs e)
+        private void HandleOpenSubmissionClick(object sender, EventArgs e)
         {
             DataGridViewRow satir = null;
 
@@ -567,13 +567,13 @@ AND EXISTS (
             }
             if (satir == null)
             {
-                MessageBox.Show(Dil.Sec("Lütfen bir ödev seçin.", "Please select an assignment."), Dil.Sec("Seçim Yapılmadı", "Nothing Selected"),
+                MessageBox.Show(Dil.SelectText("Lütfen bir ödev seçin.", "Please select an assignment."), Dil.SelectText("Seçim Yapılmadı", "Nothing Selected"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 return;
             }
             long odevId = Convert.ToInt64(satir.Cells["AssignmentId"].Value);
-            using(var baglanti = Veritabani.BaglantiAc())
+            using(var baglanti = Veritabani.OpenConnection())
                 using(var komut = baglanti.CreateCommand())
             {
                 komut.CommandText = @"SELECT DosyaAdi, Dosya
@@ -587,7 +587,7 @@ AND EXISTS (
                 {
                     if (!okuyucu.Read())
                     {
-                       MessageBox.Show(Dil.Sec("Ödev dosyasını teslim etmediniz.", "You have not submitted this assignment."), Dil.Sec("Dosya Bulunamadı", "File Not Found"),
+                       MessageBox.Show(Dil.SelectText("Ödev dosyasını teslim etmediniz.", "You have not submitted this assignment."), Dil.SelectText("Dosya Bulunamadı", "File Not Found"),
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Warning);
                         return;
@@ -596,21 +596,21 @@ AND EXISTS (
                     string dosyaAdi = okuyucu.GetString(0);
                     byte[] dosya = (byte[])okuyucu["Dosya"];
 
-                    PdfYardimci.Ac(dosyaAdi, dosya);
+                    PdfYardimci.OpenPdf(dosyaAdi, dosya);
                 }
             }
         }
 
-        private string KalanSureYaz(DateTime bitis)
+        private string FormatTimeRemaining(DateTime bitis)
         {
             TimeSpan kalan = bitis - DateTime.Now;
 
             if (kalan.TotalDays >= 1)
-                return kalan.Days + Dil.Sec(" gün kaldı", " day(s) left");
+                return kalan.Days + Dil.SelectText(" gün kaldı", " day(s) left");
 
             else if (kalan.TotalHours >= 1)
-                return (int)kalan.TotalHours + Dil.Sec(" saat kaldı", " hour(s) left");
-            return (int)kalan.TotalMinutes + Dil.Sec(" dakika kaldı", " minute(s) left");
+                return (int)kalan.TotalHours + Dil.SelectText(" saat kaldı", " hour(s) left");
+            return (int)kalan.TotalMinutes + Dil.SelectText(" dakika kaldı", " minute(s) left");
 
 
 

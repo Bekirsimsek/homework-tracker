@@ -254,7 +254,7 @@
             this.btnOgrenciEkle.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
             this.btnOgrenciEkle.UseAccentColor = false;
             this.btnOgrenciEkle.UseVisualStyleBackColor = true;
-            this.btnOgrenciEkle.Click += new System.EventHandler(this.btnOgrenciEkle_Click);
+            this.btnOgrenciEkle.Click += new System.EventHandler(this.HandleAddStudentClick);
             // 
             // btnSifreSifirla
             // 
@@ -275,7 +275,7 @@
             this.btnSifreSifirla.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Outlined;
             this.btnSifreSifirla.UseAccentColor = false;
             this.btnSifreSifirla.UseVisualStyleBackColor = true;
-            this.btnSifreSifirla.Click += new System.EventHandler(this.btnSifreSifirla_Click);
+            this.btnSifreSifirla.Click += new System.EventHandler(this.HandleResetPasswordClick);
             // 
             // btnDil
             // 
@@ -296,7 +296,7 @@
             this.btnDil.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Outlined;
             this.btnDil.UseAccentColor = false;
             this.btnDil.UseVisualStyleBackColor = true;
-            this.btnDil.Click += new System.EventHandler(this.btnDil_Click);
+            this.btnDil.Click += new System.EventHandler(this.HandleLanguageButtonClick);
             // 
             // FormOgrenciler
             // 

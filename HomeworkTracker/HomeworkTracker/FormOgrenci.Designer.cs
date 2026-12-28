@@ -131,7 +131,7 @@
             this.btnCikis.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Outlined;
             this.btnCikis.UseAccentColor = false;
             this.btnCikis.UseVisualStyleBackColor = true;
-            this.btnCikis.Click += new System.EventHandler(this.btnCikis_Click);
+            this.btnCikis.Click += new System.EventHandler(this.HandleLogOutClick);
             // 
             // btnTeslimAc
             // 
@@ -153,7 +153,7 @@
             this.btnTeslimAc.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Outlined;
             this.btnTeslimAc.UseAccentColor = false;
             this.btnTeslimAc.UseVisualStyleBackColor = true;
-            this.btnTeslimAc.Click += new System.EventHandler(this.btnTeslimAc_Click);
+            this.btnTeslimAc.Click += new System.EventHandler(this.HandleOpenSubmissionClick);
             // 
             // kartAktif
             // 
@@ -336,7 +336,7 @@
             this.btnDosyaSec.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Outlined;
             this.btnDosyaSec.UseAccentColor = false;
             this.btnDosyaSec.UseVisualStyleBackColor = true;
-            this.btnDosyaSec.Click += new System.EventHandler(this.btnDosyaSec_Click);
+            this.btnDosyaSec.Click += new System.EventHandler(this.HandleChoosePdfClick);
             // 
             // txtTeslimAciklamasi
             // 
@@ -426,7 +426,7 @@
             this.btnDil.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Outlined;
             this.btnDil.UseAccentColor = false;
             this.btnDil.UseVisualStyleBackColor = true;
-            this.btnDil.Click += new System.EventHandler(this.btnDil_Click);
+            this.btnDil.Click += new System.EventHandler(this.HandleLanguageButtonClick);
             // 
             // FormOgrenci
             // 
