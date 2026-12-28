@@ -48,6 +48,28 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="AccountMigration.cs" />
+    <Compile Include="AccountService.cs" />
+    <Compile Include="AccountUi.cs" />
+    <Compile Include="PasswordService.cs" />
+    <Compile Include="AdminForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AdminForm.Designer.cs">
+      <DependentUpon>AdminForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="AdminSetupForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AdminSetupForm.Designer.cs">
+      <DependentUpon>AdminSetupForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="AdminForm.resx">
+      <DependentUpon>AdminForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="AdminSetupForm.resx">
+      <DependentUpon>AdminSetupForm.cs</DependentUpon>
+    </EmbeddedResource>
     <Compile Include="ClassMigration.cs" />
     <Compile Include="ClassService.cs" />
     <Compile Include="Localization.cs" />

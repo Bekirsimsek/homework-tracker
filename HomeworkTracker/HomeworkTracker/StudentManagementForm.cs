@@ -89,12 +89,12 @@ namespace HomeworkTracker
                 using (var komut = baglanti.CreateCommand())
                 {
                     komut.CommandText = @"INSERT INTO Kullanicilar
-                                  (KullaniciAdi, Sifre, AdSoyad, Rol)
+                                  (KullaniciAdi, Sifre, PasswordHash, AdSoyad, Rol)
                               VALUES
-                                  (@kullaniciAdi, @sifre, @adSoyad, 'Ogrenci')";
+                                  (@kullaniciAdi, '', @sifre, @adSoyad, 'Ogrenci')";
 
                    komut.Parameters.AddWithValue("@kullaniciAdi", kullaniciAdi);
-                   komut.Parameters.AddWithValue("@sifre", sifre);
+                   komut.Parameters.AddWithValue("@sifre", PasswordService.Hash(sifre));
                    komut.Parameters.AddWithValue("@adSoyad", adSoyad);
 
                     komut.ExecuteNonQuery();
@@ -108,6 +108,10 @@ namespace HomeworkTracker
             catch (SqliteException ex) when (ex.SqliteErrorCode == 19)
             {
                 MessageBox.Show(Localization.SelectText("Bu kullanıcı adı zaten mevcut. Lütfen farklı bir kullanıcı adı deneyin.", "This username is already taken. Please try another one."), Localization.SelectText("Hata", "Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            catch (Exception ex)
+            {
+                AccountUi.ShowError(this, ex);
             }
         }
 
@@ -142,21 +146,29 @@ namespace HomeworkTracker
                 return;
             }
 
-            using (var baglanti = Database.OpenConnection())
-            using (var komut = baglanti.CreateCommand())
+            try
             {
-                komut.CommandText = @"UPDATE Kullanicilar
-                          SET Sifre = @sifre
-                          WHERE Id = @id AND Rol = 'Ogrenci'";
+                using (var baglanti = Database.OpenConnection())
+                using (var komut = baglanti.CreateCommand())
+                {
+                    komut.CommandText = @"UPDATE Kullanicilar
+                              SET Sifre = '', PasswordHash = @sifre
+                              WHERE Id = @id AND Rol = 'Ogrenci'";
 
-               komut.Parameters.AddWithValue("@sifre", yeniSifre);
-                komut.Parameters.AddWithValue("@id", id);
+                    komut.Parameters.AddWithValue("@sifre", PasswordService.Hash(yeniSifre));
+                    komut.Parameters.AddWithValue("@id", id);
 
-                komut.ExecuteNonQuery();
+                    if (komut.ExecuteNonQuery() != 1)
+                        throw new AccountException("Öğrenci bulunamadı.", "Student not found.");
+                }
+
+                txtSifre.Clear();
+                MessageBox.Show(Localization.SelectText("Şifre başarıyla değiştirildi.", "Password changed successfully."), Localization.SelectText("Başarılı", "Success"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
-
-            txtSifre.Clear();
-            MessageBox.Show(Localization.SelectText("Şifre başarıyla değiştirildi.", "Password changed successfully."), Localization.SelectText("Başarılı", "Success"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            catch (Exception ex)
+            {
+                AccountUi.ShowError(this, ex);
+            }
 
         }
     }

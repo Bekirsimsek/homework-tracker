@@ -29,6 +29,7 @@ namespace HomeworkTracker
                 Accent.LightBlue400, TextShade.WHITE);
 
             ApplyLanguage();
+            Load += (sender, e) => RefreshSetupButton();
         }
 
         private void HandleLanguageButtonClick(object sender, EventArgs e)
@@ -48,6 +49,7 @@ namespace HomeworkTracker
             chkSifreGoster.Text = Localization.SelectText("Şifreyi göster", "Show password");
             btnGiris.Text = Localization.SelectText("Giriş Yap", "Sign In");
             btnDil.Text = Localization.ButonYazisi;
+            btnAdminSetup.Text = Localization.SelectText("İlk yönetici kurulumu", "First administrator setup");
             Invalidate(true);
         }
 
@@ -69,56 +71,107 @@ namespace HomeworkTracker
                 return;
             }
 
-            int id;
-            string adsoyad;
-            string rol;
-
-            using (var baglanti = Database.OpenConnection())
-            using (var komut = baglanti.CreateCommand())
+            UserAccount account;
+            try
             {
-                komut.CommandText = @"SELECT Id, AdSoyad, Rol FROM Kullanicilar
-                          WHERE KullaniciAdi = @ad AND Sifre = @sifre";
-
-                komut.Parameters.AddWithValue("@ad", name);
-                komut.Parameters.AddWithValue("@sifre", password);
-
-                using (var okuyucu = komut.ExecuteReader())
-                {
-                    if (!okuyucu.Read())
-                    {
-                        yanlisDeneme++;
-                        MessageBox.Show(Localization.SelectText("Şifre veya isim yanlış.", "Wrong username or password."), Localization.SelectText("Uyarı!", "Warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        
-                        if (yanlisDeneme == 3)
-                        {
-                            MessageBox.Show(Localization.SelectText("3 kez yanlış giriş yaptınız. Program kapanıyor.", "You entered wrong details 3 times. The program is closing."), Localization.SelectText("Uyarı!", "Warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                            Application.Exit();
-                        }
-                        else
-                        {
-                            MessageBox.Show(Localization.SelectText("Kalan deneme hakkınız: ", "Attempts left: ") + (3 - yanlisDeneme), Localization.SelectText("Uyarı!", "Warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        }
-                        
-                        return;
-                    }
-                    id = okuyucu.GetInt32(0);
-                    adsoyad = okuyucu.GetString(1);
-                    rol = okuyucu.GetString(2);
-                }
+                account = AccountService.Authenticate(name, password);
+            }
+            catch (Exception ex)
+            {
+                AccountUi.ShowError(this, ex);
+                return;
             }
 
-            Form acilacak;
-            if (rol == "Ogretmen")
-                acilacak = new TeacherForm(id, adsoyad);
-            else
-                acilacak = new StudentForm(id, adsoyad);
+            if (account == null)
+            {
+                yanlisDeneme++;
+                MessageBox.Show(Localization.SelectText("Kullanıcı adı veya şifre yanlış ya da hesap pasif.",
+                    "Invalid username or password, or inactive account."),
+                    Localization.SelectText("Uyarı!", "Warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+                if (yanlisDeneme == 3)
+                {
+                    MessageBox.Show(Localization.SelectText("3 kez yanlış giriş yaptınız. Program kapanıyor.",
+                        "You entered wrong details 3 times. The program is closing."),
+                        Localization.SelectText("Uyarı!", "Warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    Application.Exit();
+                }
+                else
+                {
+                    MessageBox.Show(Localization.SelectText("Kalan deneme hakkınız: ", "Attempts left: ") + (3 - yanlisDeneme),
+                        Localization.SelectText("Uyarı!", "Warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                return;
+            }
+
+            Form target;
+            switch (account.Role)
+            {
+                case AccountService.AdminRole:
+                    target = new AdminForm(account.Id, account.FullName);
+                    break;
+                case AccountService.TeacherRole:
+                    target = new TeacherForm(account.Id, account.FullName);
+                    break;
+                case AccountService.StudentRole:
+                    target = new StudentForm(account.Id, account.FullName);
+                    break;
+                default:
+                    return;
+            }
 
             txtSifre.Clear();
             yanlisDeneme = 0;
-            this.Hide();
-            acilacak.ShowDialog();
-            ApplyLanguage(); // dil diğer formda değişmiş olabilir
-            Show();
+            Hide();
+            try
+            {
+                using (target) target.ShowDialog();
+            }
+            finally
+            {
+                ApplyLanguage();
+                RefreshSetupButton();
+                Show();
+            }
+        }
+
+        private void RefreshSetupButton()
+        {
+            try
+            {
+                bool needsSetup = AccountService.NeedsAdminSetup();
+                btnAdminSetup.Visible = needsSetup;
+                ClientSize = new Size(420, needsSetup ? 548 : 500);
+            }
+            catch (Exception ex)
+            {
+                btnAdminSetup.Visible = false;
+                AccountUi.ShowError(this, ex);
+            }
+        }
+
+        private void HandleAdminSetupClick(object sender, EventArgs e)
+        {
+            try
+            {
+                if (!AccountService.NeedsAdminSetup())
+                {
+                    RefreshSetupButton();
+                    return;
+                }
+
+                using (var form = new AdminSetupForm(true))
+                {
+                    if (form.ShowDialog(this) == DialogResult.OK)
+                    {
+                        MessageBox.Show(this, Localization.SelectText("Yönetici hesabı oluşturuldu. Giriş yapabilirsiniz.",
+                            "Administrator account created. You can now sign in."),
+                            Localization.SelectText("Başarılı", "Success"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                }
+                RefreshSetupButton();
+            }
+            catch (Exception ex) { AccountUi.ShowError(this, ex); }
         }
     }
 }
