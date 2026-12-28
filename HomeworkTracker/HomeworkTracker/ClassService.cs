@@ -157,6 +157,39 @@ namespace HomeworkTracker
                 });
         }
 
+        // A student enrolled in several classes appears only once in the teacher's roster.
+        // Keep inactive enrolled students visible so historical membership is not lost.
+        public static DataTable GetTeacherStudents(int teacherId)
+        {
+            using (var connection = Database.OpenConnection())
+            using (var transaction = connection.BeginTransaction())
+            using (var command = connection.CreateCommand())
+            {
+                AccountService.RequireTeacher(connection, transaction, teacherId);
+                command.Transaction = transaction;
+                command.CommandText = @"
+                    SELECT student.AdSoyad AS FullName,
+                           student.KullaniciAdi AS Username,
+                           COUNT(DISTINCT c.Id) AS ClassCount,
+                           student.IsActive AS IsActive
+                    FROM Classes c
+                    INNER JOIN ClassStudents enrollment ON enrollment.ClassId = c.Id
+                    INNER JOIN Kullanicilar student ON student.Id = enrollment.StudentId
+                    WHERE c.TeacherId = @teacherId
+                      AND student.Rol = @studentRole
+                    GROUP BY student.Id, student.AdSoyad, student.KullaniciAdi, student.IsActive
+                    ORDER BY student.AdSoyad, student.Id;";
+                command.Parameters.AddWithValue("@teacherId", teacherId);
+                command.Parameters.AddWithValue("@studentRole", AccountService.StudentRole);
+
+                var table = new DataTable();
+                using (var reader = command.ExecuteReader())
+                    table.Load(reader);
+                transaction.Commit();
+                return table;
+            }
+        }
+
         public static DataTable GetClassStudents(
             int teacherId,
             long classId)
