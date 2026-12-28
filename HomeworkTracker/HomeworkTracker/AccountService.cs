@@ -217,14 +217,27 @@ namespace HomeworkTracker
 
         private static void RequireAdmin(SqliteConnection connection, SqliteTransaction transaction, int adminId)
         {
+            RequireActiveRole(connection, transaction, adminId, AdminRole,
+                "Bu işlem için yönetici yetkisi gerekir.", "Administrator authorization is required.");
+        }
+
+        internal static void RequireTeacher(SqliteConnection connection, SqliteTransaction transaction, int teacherId)
+        {
+            RequireActiveRole(connection, transaction, teacherId, TeacherRole,
+                "Bu işlem için aktif bir öğretmen hesabı gerekir.", "An active teacher account is required.");
+        }
+
+        private static void RequireActiveRole(SqliteConnection connection, SqliteTransaction transaction,
+            int userId, string role, string turkishMessage, string englishMessage)
+        {
             using (var command = connection.CreateCommand())
             {
                 command.Transaction = transaction;
                 command.CommandText = "SELECT COUNT(*) FROM Kullanicilar WHERE Id = @id AND Rol = @role AND IsActive = 1;";
-                command.Parameters.AddWithValue("@id", adminId);
-                command.Parameters.AddWithValue("@role", AdminRole);
+                command.Parameters.AddWithValue("@id", userId);
+                command.Parameters.AddWithValue("@role", role);
                 if (Convert.ToInt64(command.ExecuteScalar()) != 1)
-                    throw new AccountException("Bu işlem için yönetici yetkisi gerekir.", "Administrator authorization is required.");
+                    throw new AccountException(turkishMessage, englishMessage);
             }
         }
 

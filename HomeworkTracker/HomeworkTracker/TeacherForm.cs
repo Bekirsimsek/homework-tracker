@@ -174,7 +174,7 @@ namespace HomeworkTracker
             btnPdfIndir.Text = Localization.SelectText("PDF İndir", "Download PDF");
             lblPuan.Text = Localization.SelectText("Puan (0-100)", "Grade (0-100)");
             btnPuanKaydet.Text = Localization.SelectText("Puanı Kaydet", "Save Grade");
-            btnOgrenciler.Text = Localization.SelectText("Öğrenciler", "Students");
+            btnOgrenciler.Text = Localization.SelectText("Öğrencilerim", "My Students");
             btnCikis.Text = Localization.SelectText("Çıkış Yap", "Log Out");
             btnDil.Text = Localization.ButonYazisi;
 
@@ -1158,9 +1158,9 @@ namespace HomeworkTracker
 
         private void HandleOpenStudentsClick(object sender, EventArgs e)
         {
-            using (var form = new StudentManagementForm())
+            using (var form = new StudentManagementForm(ogretmenId))
             {
-                form.ShowDialog();
+                form.ShowDialog(this);
             }
 
             // Dil o formda değişmiş olabilir.
