@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            this.btnAdminSetup = new MaterialSkin.Controls.MaterialButton();
             this.btnDil = new MaterialSkin.Controls.MaterialButton();
             this.kartGiris = new MaterialSkin.Controls.MaterialCard();
             this.lblBaslik = new MaterialSkin.Controls.MaterialLabel();
@@ -165,11 +166,24 @@
             this.btnDil.UseVisualStyleBackColor = true;
             this.btnDil.Click += new System.EventHandler(this.HandleLanguageButtonClick);
             // 
+            // btnAdminSetup
+            //
+            this.btnAdminSetup.AutoSize = false;
+            this.btnAdminSetup.Location = new System.Drawing.Point(54, 480);
+            this.btnAdminSetup.Name = "btnAdminSetup";
+            this.btnAdminSetup.Size = new System.Drawing.Size(312, 42);
+            this.btnAdminSetup.TabIndex = 1;
+            this.btnAdminSetup.Text = "First administrator setup";
+            this.btnAdminSetup.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Outlined;
+            this.btnAdminSetup.Visible = false;
+            this.btnAdminSetup.Click += new System.EventHandler(this.HandleAdminSetupClick);
+            //
             // LoginForm
             // 
             this.AcceptButton = this.btnGiris;
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.ClientSize = new System.Drawing.Size(420, 500);
+            this.Controls.Add(this.btnAdminSetup);
             this.Controls.Add(this.kartGiris);
             this.MaximizeBox = false;
             this.Name = "LoginForm";
@@ -183,6 +197,7 @@
 
         #endregion
 
+        private MaterialSkin.Controls.MaterialButton btnAdminSetup;
         private MaterialSkin.Controls.MaterialCard kartGiris;
         private MaterialSkin.Controls.MaterialLabel lblBaslik;
         private MaterialSkin.Controls.MaterialLabel lblAltBaslik;

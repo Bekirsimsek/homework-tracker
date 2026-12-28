@@ -233,7 +233,7 @@
             this.txtSifre.TabStop = false;
             this.txtSifre.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
             this.txtSifre.TrailingIcon = null;
-            this.txtSifre.UseSystemPasswordChar = false;
+            this.txtSifre.UseSystemPasswordChar = true;
             // 
             // btnOgrenciEkle
             // 

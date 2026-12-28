@@ -66,25 +66,37 @@ namespace HomeworkTracker
                     Puan INTEGER
 );
 
-                INSERT OR IGNORE INTO Kullanicilar (KullaniciAdi, Sifre, AdSoyad, Rol)
-                VALUES ('ogretmen1', '1234', 'Deneme Öğretmen', 'Ogretmen');
-
-                INSERT OR IGNORE INTO Kullanicilar (KullaniciAdi, Sifre, AdSoyad, Rol)
-                        VALUES ('ogrenci1', '1234', 'Ayşe Yılmaz', 'Ogrenci');
-                
-                 INSERT OR IGNORE INTO Kullanicilar (KullaniciAdi, Sifre, AdSoyad, Rol)
-                        VALUES ('ogrenci2', '1234', 'Mehmet Yılmaz', 'Ogrenci');
             ";
                 komut.ExecuteNonQuery();
 
+                AccountMigration.Apply(baglanti);
                 UpdateSubmissionSchema(baglanti);
 
                 if (isNewDatabase)
                 {
+                    // Seed demo accounts only for a new database; renamed accounts must not reappear.
+                    InsertDemoAccount(baglanti, "ogretmen1", "Deneme Öğretmen", AccountService.TeacherRole);
+                    InsertDemoAccount(baglanti, "ogrenci1", "Ayşe Yılmaz", AccountService.StudentRole);
+                    InsertDemoAccount(baglanti, "ogrenci2", "Mehmet Yılmaz", AccountService.StudentRole);
                     InsertSampleAssignment(baglanti);
                 }
 
                 ClassMigration.Apply(baglanti);
+            }
+        }
+
+        private static void InsertDemoAccount(SqliteConnection connection, string username, string fullName, string role)
+        {
+            using (var command = connection.CreateCommand())
+            {
+                command.CommandText = @"INSERT OR IGNORE INTO Kullanicilar
+                    (KullaniciAdi, Sifre, PasswordHash, AdSoyad, Rol)
+                    VALUES (@username, '', @hash, @name, @role);";
+                command.Parameters.AddWithValue("@username", username);
+                command.Parameters.AddWithValue("@hash", PasswordService.Hash("1234"));
+                command.Parameters.AddWithValue("@name", fullName);
+                command.Parameters.AddWithValue("@role", role);
+                command.ExecuteNonQuery();
             }
         }
 
