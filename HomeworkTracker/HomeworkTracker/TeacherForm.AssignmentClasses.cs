@@ -8,6 +8,7 @@ namespace HomeworkTracker
     {
         private MaterialComboBox assignmentClassPicker;
 
+        // Adds the class picker to the assignment form.
         private void InitializeAssignmentClassPicker()
         {
             assignmentClassPicker = new MaterialComboBox
@@ -64,6 +65,7 @@ namespace HomeworkTracker
                 };
         }
 
+        // Fills the class picker with the teacher's classes.
         private void RefreshAssignmentClasses()
         {
             assignmentClassPicker.DataSource = null;
@@ -80,6 +82,7 @@ namespace HomeworkTracker
             ResetAssignmentClassSelection();
         }
 
+        // Removes the selected class in the assignment form.
         private void ResetAssignmentClassSelection()
         {
             assignmentClassPicker.Enabled = true;
@@ -90,6 +93,7 @@ namespace HomeworkTracker
                     : -1;
         }
 
+        // Returns the class chosen for the assignment, or null when none is chosen.
         private long? GetAssignmentClassId()
         {
             if (assignmentClassPicker.SelectedIndex < 0)
@@ -108,6 +112,7 @@ namespace HomeworkTracker
             return null;
         }
 
+        // Selects the given class in the class picker.
         private void SelectAssignmentClass(long classId)
         {
             assignmentClassPicker.SelectedValue = classId;
@@ -117,6 +122,7 @@ namespace HomeworkTracker
             assignmentClassPicker.Enabled = false;
         }
 
+        // Writes the class picker text in the selected language.
         private void ApplyAssignmentClassLanguage()
         {
             assignmentClassPicker.Hint =

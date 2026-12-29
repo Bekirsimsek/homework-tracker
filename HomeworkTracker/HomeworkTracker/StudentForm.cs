@@ -21,6 +21,7 @@ namespace HomeworkTracker
 
         private readonly int ogrenciId;
         private readonly string adSoyad;
+        // Opens the student screen for the signed-in student and loads their assignments.
         public StudentForm(int id, string adSoyad)
         {
             InitializeComponent();
@@ -63,6 +64,7 @@ namespace HomeworkTracker
 
 
 
+        // Gives a table the shared look: colours, row height and fonts.
         private void ConfigureGrid(DataGridView tablo)
         {
             Color anaRenk = MaterialSkinManager.Instance.ColorScheme.PrimaryColor;
@@ -90,7 +92,7 @@ namespace HomeworkTracker
             tablo.CellFormatting += FormatSubmissionStatusCell;
         }
 
-        // "Durum" sütununu teslim edildiyse yeşil, edilmediyse kırmızı yazar.
+        // Shows the status in green when submitted and in red when not submitted.
         private void FormatSubmissionStatusCell(object sender, DataGridViewCellFormattingEventArgs e)
         {
             var tablo = (DataGridView)sender;
@@ -115,6 +117,7 @@ namespace HomeworkTracker
             e.CellStyle.SelectionForeColor = renk;
         }
 
+        // Switches between Turkish and English.
         private void HandleLanguageButtonClick(object sender, EventArgs e)
         {
             Localization.ToggleLanguage();
@@ -122,7 +125,7 @@ namespace HomeworkTracker
             RefreshAssignmentList(); // sütun adları ve kalan süre yenilensin
         }
 
-        // Ekrandaki yazıları seçili dile göre yeniden yazar.
+        // Writes all texts on the student screen again in the selected language.
         private void ApplyLanguage()
         {
             Text = Localization.SelectText("Ödev Takip - Öğrenci", "Homework Tracker - Student");
@@ -142,6 +145,7 @@ namespace HomeworkTracker
             Invalidate(true);
         }
 
+        // Writes the column titles of an assignment table in the selected language.
         private void LocalizeAssignmentColumns(DataGridView tablo)
         {
             Localization.SetColumnHeader(tablo, "Ödev", "Assignment");
@@ -163,11 +167,13 @@ namespace HomeworkTracker
             }
         }
 
+        // Closes the student screen and goes back to the login screen.
         private void HandleLogOutClick(object sender, EventArgs e)
         {
             Close();
         }
 
+        // Lets the student choose a PDF and checks its size and type.
         private void HandleChoosePdfClick(object sender, EventArgs e)
         {
             if (ofdPdf.ShowDialog() != DialogResult.OK)
@@ -217,6 +223,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Returns true when the file really starts like a PDF file (%PDF-).
         private bool IsValidPdf(string dosyaYolu)
         {
             if (Path.GetExtension(dosyaYolu).ToLowerInvariant() != ".pdf")
@@ -231,6 +238,7 @@ namespace HomeworkTracker
         }
 
 
+        // Returns the student's active or expired assignments with status and grade.
         private DataTable GetAssignments(bool aktif, string simdi)
         {
             using (var baglanti = Database.OpenConnection())
@@ -303,6 +311,7 @@ namespace HomeworkTracker
         }
 
 
+        // Loads both assignment lists again and adds the time-left column.
         private void RefreshAssignmentList()
         {
             try
@@ -356,6 +365,7 @@ namespace HomeworkTracker
         }
 
 
+        // Turns the submit button on only when an assignment, a PDF and a note are ready.
         private void UpdateSubmitButtonState()
         {
             bool uygunOdev = false;
@@ -380,6 +390,7 @@ namespace HomeworkTracker
                 uygunOdev && pdfSecildi && aciklamaGirildi;
         }
 
+        // Clears the other list when the student picks an active assignment.
         private void HandleActiveAssignmentSelectionChanged(object sender, EventArgs e)
         {
             if (dgvAktifOdevler.SelectedRows.Count > 0)
@@ -390,6 +401,7 @@ namespace HomeworkTracker
             UpdateSubmitButtonState();
         }
 
+        // Clears the other list when the student picks an expired assignment.
         private void HandleExpiredAssignmentSelectionChanged(object sender, EventArgs e)
         {
             if (dgvSuresiDolanOdevler.SelectedRows.Count > 0)
@@ -400,6 +412,7 @@ namespace HomeworkTracker
             UpdateSubmitButtonState();
         }
 
+        // Saves the submission in the database. Returns false if it is too late or already submitted.
         private bool SubmitAssignment(long odevId, string dosyaAdi,
     byte[] dosya, string aciklama)
         {
@@ -472,6 +485,7 @@ AND EXISTS (
             }
         }
 
+        // Reads the chosen PDF and submits it for the selected assignment.
         private void HandleSubmitAssignmentClick(object sender, EventArgs e)
         {
             UpdateSubmitButtonState();
@@ -552,6 +566,7 @@ AND EXISTS (
             }
         }
 
+        // Opens the PDF the student submitted for the selected assignment.
         private void HandleOpenSubmissionClick(object sender, EventArgs e)
         {
             DataGridViewRow satir = null;
@@ -601,6 +616,7 @@ AND EXISTS (
             }
         }
 
+        // Returns how much time is left until the deadline, in days, hours or minutes.
         private string FormatTimeRemaining(DateTime bitis)
         {
             TimeSpan kalan = bitis - DateTime.Now;

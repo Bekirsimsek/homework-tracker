@@ -24,6 +24,7 @@ namespace HomeworkTracker
 
         private MaterialComboBox submissionClassPicker;
         private bool loadingSubmissionClasses;
+        // Opens the teacher screen for the signed-in teacher and prepares all tabs.
         public TeacherForm(int id, string adSoyad)
         {
             InitializeComponent();
@@ -52,6 +53,7 @@ namespace HomeworkTracker
             ConfigureGrid(dgvOdevler);
             ConfigureGrid(dgvTeslimler);
             dgvOdevler.CellFormatting += FormatAssignmentStatusCell;
+            dgvTeslimler.CellFormatting += FormatSubmissionCell;
 
             dtpBaslangic.Value = DateTime.Now;
             dtpBitis.Value = DateTime.Now.AddDays(7);
@@ -89,6 +91,7 @@ namespace HomeworkTracker
             };
         }
 
+        // Gives a table the shared look: colours, row height and fonts.
         private void ConfigureGrid(DataGridView tablo)
         {
             Color anaRenk = MaterialSkinManager.Instance.ColorScheme.PrimaryColor;
@@ -114,7 +117,7 @@ namespace HomeworkTracker
             tablo.DefaultCellStyle.SelectionForeColor = Color.Black;
         }
 
-        // "Durum" sütununu ödevin durumuna göre renklendirir.
+        // Shows the assignment status in a colour: green active, red expired, orange upcoming.
         private void FormatAssignmentStatusCell(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (dgvOdevler.Columns[e.ColumnIndex].Name != "Durum")
@@ -142,6 +145,7 @@ namespace HomeworkTracker
             e.CellStyle.SelectionForeColor = renk;
         }
 
+        // Switches between Turkish and English.
         private void HandleLanguageButtonClick(object sender, EventArgs e)
         {
             Localization.ToggleLanguage();
@@ -149,7 +153,7 @@ namespace HomeworkTracker
             RefreshSubmissionList(true); // özet yazısı yenilensin
         }
 
-        // Ekrandaki yazıları seçili dile göre yeniden yazar.
+        // Writes all texts on the teacher screen again in the selected language.
         private void ApplyLanguage()
         {
             Text = Localization.SelectText("Ödev Takip - Öğretmen", "Homework Tracker - Teacher");
@@ -187,6 +191,7 @@ namespace HomeworkTracker
             Invalidate(true);
         }
 
+        // Writes the column titles of the assignment table in the selected language.
         private void LocalizeAssignmentColumns()
         {
             Localization.SetColumnHeader(dgvOdevler, "Başlık", "Title");
@@ -203,11 +208,13 @@ namespace HomeworkTracker
             }
         }
 
+        // Closes the teacher screen and goes back to the login screen.
         private void HandleLogOutClick(object sender, EventArgs e)
         {
             Close();
         }
 
+        // Loads the teacher's assignments with their status and number of submissions.
         private void RefreshAssignmentList()
         {
             try
@@ -281,6 +288,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Checks the boxes and creates a new assignment for the chosen class.
         private void HandleCreateAssignmentClick(object sender, EventArgs e)
         {
             string baslik = txtOdevBaslik.Text.Trim();
@@ -437,6 +445,7 @@ namespace HomeworkTracker
         }
 
 
+        // Shows the selected assignment in the boxes and turns the buttons on or off.
         private void HandleAssignmentSelectionChanged(object sender, EventArgs e)
         {
             seciliOdevId = null;
@@ -480,6 +489,7 @@ namespace HomeworkTracker
         }
 
 
+        // Empties the assignment boxes and removes the selection.
         private void ClearAssignmentForm()
         {
             dgvOdevler.ClearSelection();
@@ -499,6 +509,7 @@ namespace HomeworkTracker
         }
 
 
+        // Saves the changes of the selected assignment in a transaction.
         private void HandleUpdateAssignmentClick(object sender, EventArgs e)
         {
             if (!seciliOdevId.HasValue)
@@ -636,6 +647,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Deletes the selected assignment if nobody has submitted it yet.
         private void HandleDeleteAssignmentClick(object sender, EventArgs e)
         {
             if (!seciliOdevId.HasValue)
@@ -705,6 +717,7 @@ namespace HomeworkTracker
         }
 
 
+        // Lists every student of each assignment, submitted or not, and updates the summary.
         private void RefreshSubmissionList(bool refreshClasses = false)
         {
             try
@@ -725,28 +738,51 @@ namespace HomeworkTracker
         c.Name AS ClassName,
         k.AdSoyad AS [Öğrenci],
         o.Baslik AS [Ödev],
+        CASE WHEN t.Id IS NULL
+            THEN 'Teslim Edilmedi'
+            ELSE 'Teslim Edildi'
+        END AS Durum,
         t.DosyaAdi AS [PDF Dosyası],
         t.YuklemeTarihi AS [Teslim Tarihi],
         t.TeslimAciklamasi AS SubmissionDescription,
         t.Puan AS Puan
 
-    FROM Odevler t
-
-    INNER JOIN OdevTanimlari o
-        ON t.OdevTanimId = o.Id
+    FROM OdevTanimlari o
 
     INNER JOIN Classes c
         ON c.Id = o.ClassId
         AND c.TeacherId = o.OgretmenId
 
+    -- Every student of the class, and anyone who already handed in.
     INNER JOIN Kullanicilar k
-        ON t.OgrenciId = k.Id
+        ON k.Rol = 'Ogrenci'
+        AND (
+            EXISTS (
+                SELECT 1
+                FROM ClassStudents m
+                WHERE m.ClassId = o.ClassId
+                AND m.StudentId = k.Id
+                AND m.JoinedAt <= o.BitisTarihi
+                AND o.BaslangicTarihi <= datetime('now', 'localtime')
+            )
+            OR EXISTS (
+                SELECT 1
+                FROM Odevler x
+                WHERE x.OdevTanimId = o.Id
+                AND x.OgrenciId = k.Id
+            )
+        )
+
+    -- LEFT JOIN keeps the students who have no submission yet.
+    LEFT JOIN Odevler t
+        ON t.OdevTanimId = o.Id
+        AND t.OgrenciId = k.Id
 
     WHERE o.OgretmenId = @ogretmenId
 
     AND (@classId = 0 OR o.ClassId = @classId)
 
-    ORDER BY t.YuklemeTarihi DESC;";
+    ORDER BY o.BitisTarihi DESC, o.Baslik, t.Id IS NULL, k.AdSoyad;";
 
                     komut.Parameters.AddWithValue(
                         "@ogretmenId", ogretmenId);
@@ -768,7 +804,8 @@ namespace HomeworkTracker
 
                         if (chkPuansiz.Checked)
                         {
-                            tablo.DefaultView.RowFilter = "Puan IS NULL";
+                            tablo.DefaultView.RowFilter =
+                                "SubmissionId IS NOT NULL AND Puan IS NULL";
                         }
 
 
@@ -776,21 +813,28 @@ namespace HomeworkTracker
 
 
 
-                        int toplam = tablo.Rows.Count;
-
-                        lblTeslimListesi.Text = Localization.SelectText(
-                            $"Öğrenci Teslimleri: {toplam} teslim",
-                            $"Student Submissions: {toplam} total");
-
+                        int toplam = 0;
+                        int teslimEdilmedi = 0;
                         int puansiz = 0;
                         int puanToplam = 0;
+
                         foreach (DataRow row in tablo.Rows)
                         {
-                            if (row["Puan"] == DBNull.Value)
+                            if (row["SubmissionId"] == DBNull.Value)
+                                teslimEdilmedi++;
+                            else if (row["Puan"] == DBNull.Value)
                                 puansiz++;
                             else
                                 puanToplam += Convert.ToInt32(row["Puan"]);
+
+                            if (row["SubmissionId"] != DBNull.Value)
+                                toplam++;
                         }
+
+                        lblTeslimListesi.Text = Localization.SelectText(
+                            $"Öğrenci Teslimleri: {toplam} teslim, {teslimEdilmedi} teslim edilmedi",
+                            $"Student Submissions: {toplam} submitted, {teslimEdilmedi} missing");
+
                         lblTeslimListesi.Text += Localization.SelectText(
                             $", {puansiz} puansız teslim",
                             $", {puansiz} ungraded");
@@ -799,7 +843,7 @@ namespace HomeworkTracker
 
                         if (puanli > 0)
                         {
-                            double ortalama =(double) puanToplam / puanli;
+                            double ortalama = (double)puanToplam / puanli;
                             lblTeslimListesi.Text += Localization.SelectText(
                                 $", {ortalama:F1} puan ortalaması",
                                 $", average grade {ortalama:F1}");
@@ -808,6 +852,7 @@ namespace HomeworkTracker
                         dgvTeslimler.Columns["ClassName"].HeaderText = Localization.SelectText("Sınıf", "Class");
                         Localization.SetColumnHeader(dgvTeslimler, "Öğrenci", "Student");
                         Localization.SetColumnHeader(dgvTeslimler, "Ödev", "Assignment");
+                        Localization.SetColumnHeader(dgvTeslimler, "Durum", "Status");
                         Localization.SetColumnHeader(dgvTeslimler, "PDF Dosyası", "PDF File");
                         Localization.SetColumnHeader(dgvTeslimler, "Teslim Tarihi", "Submitted At");
                         Localization.SetColumnHeader(dgvTeslimler, "Puan", "Grade");
@@ -836,6 +881,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Shows the selected submission and turns on the PDF and grade buttons.
         private void HandleSubmissionSelectionChanged(object sender, EventArgs e)
         {
             seciliTeslimId = null;
@@ -856,6 +902,15 @@ namespace HomeworkTracker
 
             if (satir == null)
                 return;
+
+            // The student has not handed in yet: there is nothing to open or grade.
+            if (satir["SubmissionId"] == DBNull.Value)
+            {
+                txtTeslimDetayAciklama.Text = Localization.SelectText(
+                    "Bu öğrenci ödevi henüz teslim etmedi.",
+                    "This student has not submitted the assignment yet.");
+                return;
+            }
 
             seciliTeslimId =
                 Convert.ToInt64(satir["SubmissionId"]);
@@ -881,6 +936,7 @@ namespace HomeworkTracker
             btnPdfIndir.Enabled = true;
         }
 
+        // Saves the grade for the selected submission.
         private void HandleSaveGradeClick(object sender, EventArgs e)
         {
             if (!seciliTeslimId.HasValue)
@@ -945,6 +1001,7 @@ namespace HomeworkTracker
         }
 
 
+        // Reads the PDF of a submission from the database and checks that it is a real PDF.
         private byte[] GetSubmissionPdf(long teslimId, out string dosyaAdi)
         {
             using (var baglanti = Database.OpenConnection())
@@ -990,6 +1047,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Opens the PDF of the selected submission.
         private void HandleOpenPdfClick(object sender, EventArgs e)
         {
             if (!seciliTeslimId.HasValue)
@@ -1025,6 +1083,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Saves the PDF of the selected submission to a place the teacher chooses.
         private void HandleDownloadPdfClick(object sender, EventArgs e)
         {
             if (!seciliTeslimId.HasValue)
@@ -1072,11 +1131,46 @@ namespace HomeworkTracker
             }
         }
 
+        // Writes the status in green or red and leaves the grade empty for missing work.
+        private void FormatSubmissionCell(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0)
+                return;
+
+            string column = dgvTeslimler.Columns[e.ColumnIndex].Name;
+            var row = dgvTeslimler.Rows[e.RowIndex].DataBoundItem as DataRowView;
+
+            if (row == null)
+                return;
+
+            bool submitted = row["SubmissionId"] != DBNull.Value;
+
+            if (column == "Durum")
+            {
+                Color color = submitted ? Color.Green : Color.Firebrick;
+
+                e.Value = submitted
+                    ? Localization.SelectText("Teslim Edildi", "Submitted")
+                    : Localization.SelectText("Teslim Edilmedi", "Not Submitted");
+                e.CellStyle.ForeColor = color;
+                e.CellStyle.SelectionForeColor = color;
+                e.FormattingApplied = true;
+            }
+            else if (column == "Puan" && !submitted)
+            {
+                // No grade can exist without a submission, so leave the cell empty.
+                e.Value = "";
+                e.FormattingApplied = true;
+            }
+        }
+
+        // Updates the list when the "Ungraded only" box changes.
         private void HandleUngradedFilterChanged(object sender, EventArgs e)
         {
             RefreshSubmissionList();
         }
 
+        // Shows the names of the students who did not submit the selected assignment.
         private void HandleShowMissingSubmissionsClick(object sender, EventArgs e)
         {
             if (!seciliOdevId.HasValue)
@@ -1156,6 +1250,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Opens the window with the teacher's students.
         private void HandleOpenStudentsClick(object sender, EventArgs e)
         {
             using (var form = new StudentManagementForm(ogretmenId))
@@ -1168,6 +1263,7 @@ namespace HomeworkTracker
             RefreshSubmissionList();
         }
 
+        // Adds the class picker above the submissions list.
         private void InitializeSubmissionClassFilter()
         {
             submissionClassPicker = new MaterialComboBox
@@ -1237,6 +1333,7 @@ namespace HomeworkTracker
                 };
         }
 
+        // Returns the class chosen in the submissions tab, or 0 for all classes.
         private long GetSelectedSubmissionClassId()
         {
             long classId;
@@ -1253,6 +1350,7 @@ namespace HomeworkTracker
             return 0;
         }
 
+        // Fills the class picker of the submissions tab.
         private void RefreshSubmissionClasses()
         {
             long selectedClassId = GetSelectedSubmissionClassId();

@@ -6,6 +6,7 @@ namespace HomeworkTracker
 {
     internal static class AccountUi
     {
+        // Shows a clear error message to the user in the selected language.
         public static void ShowError(IWin32Window owner, Exception error)
         {
             string message;
