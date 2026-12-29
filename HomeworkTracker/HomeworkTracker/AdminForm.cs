@@ -13,11 +13,17 @@ namespace HomeworkTracker
         private List<UserAccount> accounts = new List<UserAccount>();
         private UserAccount selectedAccount;
         private bool refreshing;
+        private readonly Dictionary<Control, int> studentLayoutTops = new Dictionary<Control, int>();
+        private readonly int studentNumberRowHeight;
 
         // The parameterless constructor is used by the Windows Forms designer.
         public AdminForm()
         {
             InitializeComponent();
+            // Keep the original designer positions so switching roles never accumulates a layout offset.
+            studentNumberRowHeight = txtPassword.Top - txtStudentNumber.Top;
+            foreach (Control control in new Control[] { txtPassword, btnCreate, btnUpdate, btnReset, btnStatus, btnClear })
+                studentLayoutTops.Add(control, control.Top);
             ApplyLanguage();
         }
 
@@ -48,7 +54,6 @@ namespace HomeworkTracker
                 btnLogout.Text = T("Çıkış yap", "Log out");
                 lblAccounts.Text = T("Kullanıcı Hesapları", "User Accounts");
                 lblFilter.Text = T("Rol", "Role");
-                txtSearch.Hint = T("Öğrenci no, ad veya kullanıcı adı", "Student no, name or username");
                 int filter = Math.Max(0, cmbFilter.SelectedIndex);
                 int role = Math.Max(0, cmbRole.SelectedIndex);
                 cmbFilter.Items.Clear();
@@ -72,6 +77,7 @@ namespace HomeworkTracker
                 colUsername.HeaderText = T("Kullanıcı Adı", "Username");
                 colRole.HeaderText = T("Rol", "Role");
                 colStatus.HeaderText = T("Durum", "Status");
+                UpdateAccountFilterPresentation();
 
                 foreach (DataGridViewRow row in dgvAccounts.Rows)
                 {
@@ -104,6 +110,7 @@ namespace HomeworkTracker
             try
             {
                 dgvAccounts.Rows.Clear();
+                UpdateAccountFilterPresentation();
                 string filterRole = cmbFilter.SelectedIndex == 1 ? AccountService.TeacherRole :
                     cmbFilter.SelectedIndex == 2 ? AccountService.StudentRole : null;
                 string search = txtSearch.Text.Trim();
@@ -127,6 +134,16 @@ namespace HomeworkTracker
             {
                 refreshing = false;
             }
+        }
+
+        // Student numbers are relevant only when the account list can contain students.
+        private void UpdateAccountFilterPresentation()
+        {
+            bool teacherOnly = cmbFilter.SelectedIndex == 1;
+            colStudentNumber.Visible = !teacherOnly;
+            txtSearch.Hint = teacherOnly
+                ? T("Ad veya kullanıcı adı", "Name or username")
+                : T("Öğrenci no, ad veya kullanıcı adı", "Student no, name or username");
         }
 
         // Shows how many teachers, students and inactive accounts there are.
@@ -188,14 +205,33 @@ namespace HomeworkTracker
             bool isStudent = selected
                 ? selectedAccount.Role == AccountService.StudentRole
                 : cmbRole.SelectedIndex == 1;
-            txtStudentNumber.Enabled = isStudent;
-            if (!isStudent) txtStudentNumber.Clear();
+            UpdateStudentNumberLayout(isStudent);
             btnCreate.Enabled = !selected;
             btnUpdate.Enabled = selected;
             btnReset.Enabled = selected;
             btnStatus.Enabled = selected;
             btnStatus.Text = selected && !selectedAccount.IsActive
                 ? T("Etkinleştir", "Activate") : T("Devre dışı bırak", "Deactivate");
+        }
+
+        // Hide the student-only field and close its space for teachers.
+        private void UpdateStudentNumberLayout(bool isStudent)
+        {
+            cardDetails.SuspendLayout();
+            try
+            {
+                txtStudentNumber.Visible = isStudent;
+                txtStudentNumber.Enabled = isStudent;
+                if (!isStudent) txtStudentNumber.Clear();
+
+                int offset = isStudent ? 0 : studentNumberRowHeight;
+                foreach (var item in studentLayoutTops)
+                    item.Key.Top = item.Value - offset;
+            }
+            finally
+            {
+                cardDetails.ResumeLayout(false);
+            }
         }
 
         private void HandleRoleChanged(object sender, EventArgs e)
