@@ -18,6 +18,7 @@ namespace HomeworkTracker
             ApplyLanguage();
         }
 
+        // Opens the list of students in the teacher's classes.
         internal StudentManagementForm(int teacherId) : this()
         {
             this.teacherId = teacherId;
@@ -27,12 +28,14 @@ namespace HomeworkTracker
             Load += (sender, e) => RefreshStudentList();
         }
 
+        // Switches between Turkish and English.
         private void HandleLanguageButtonClick(object sender, EventArgs e)
         {
             Localization.ToggleLanguage();
             ApplyLanguage();
         }
 
+        // Writes all texts on this screen again in the selected language.
         private void ApplyLanguage()
         {
             Text = Localization.SelectText("Öğrencilerim", "My Students");
@@ -48,6 +51,7 @@ namespace HomeworkTracker
             Invalidate(true);
         }
 
+        // Loads the teacher's students from the database again.
         private void RefreshStudentList()
         {
             try
@@ -67,6 +71,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Shows how many students are in the list, or a message when there are none.
         private void UpdateSummary()
         {
             int count = students == null ? 0 : students.Rows.Count;
@@ -75,6 +80,7 @@ namespace HomeworkTracker
                 : Localization.SelectText($"Toplam öğrenci: {count}", $"Total students: {count}");
         }
 
+        // Shows "Active" or "Inactive" instead of 1 or 0 in the status column.
         private void HandleStudentCellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.ColumnIndex != colStatus.Index || e.Value == null || e.Value == DBNull.Value)

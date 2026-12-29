@@ -5,6 +5,7 @@ namespace HomeworkTracker
 {
     internal static class ClassMigration
     {
+        // Creates the class tables and moves old assignments into classes, all in one transaction.
         public static void Apply(SqliteConnection connection)
         {
             using (var transaction = connection.BeginTransaction())
@@ -24,6 +25,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Creates the Classes and ClassStudents tables if they do not exist.
         private static void CreateTables(
             SqliteConnection connection,
             SqliteTransaction transaction)
@@ -66,6 +68,7 @@ namespace HomeworkTracker
             ");
         }
 
+        // Returns true when the assignments table already has a ClassId column.
         private static bool HasClassId(
             SqliteConnection connection,
             SqliteTransaction transaction)
@@ -92,6 +95,7 @@ namespace HomeworkTracker
             return false;
         }
 
+        // Puts old assignments into a "General" class for each teacher.
         private static void MigrateAssignments(
             SqliteConnection connection,
             SqliteTransaction transaction)
@@ -160,6 +164,7 @@ namespace HomeworkTracker
             ");
         }
 
+        // Adds indexes and triggers that keep class data correct.
         private static void CreateConstraints(
             SqliteConnection connection,
             SqliteTransaction transaction)
@@ -331,6 +336,7 @@ namespace HomeworkTracker
             ");
         }
 
+        // Checks that every assignment now belongs to a class of its own teacher.
         private static void ValidateMigration(
             SqliteConnection connection,
             SqliteTransaction transaction)
@@ -370,6 +376,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Runs one SQL command inside the migration transaction.
         private static void Execute(
             SqliteConnection connection,
             SqliteTransaction transaction,

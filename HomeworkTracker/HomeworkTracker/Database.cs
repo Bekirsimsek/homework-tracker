@@ -13,6 +13,7 @@ namespace HomeworkTracker
         private static readonly string dosyaYolu =
      Path.Combine(AppContext.BaseDirectory, "homework.db");
 
+        // Opens a connection to the homework.db file next to the program.
         public static SqliteConnection OpenConnection()
         {
             var baglanti = new SqliteConnection(
@@ -22,6 +23,7 @@ namespace HomeworkTracker
             return baglanti;
         }
 
+        // Creates or updates all tables and adds the demo accounts when the program starts.
         public static void InitializeDatabase()
         {
             using (var baglanti = OpenConnection())
@@ -85,6 +87,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Adds a demo account with the password 1234 if it does not exist yet.
         private static void InsertDemoAccount(SqliteConnection connection, string username, string fullName, string role)
         {
             using (var command = connection.CreateCommand())
@@ -100,7 +103,7 @@ namespace HomeworkTracker
             }
         }
 
-        // Hiç ödev tanımı yoksa denemek için bir tane ekler.
+        // Adds one sample assignment when there are no assignments, so the app can be tested.
         private static void InsertSampleAssignment(SqliteConnection baglanti)
         {
             using (var komut = baglanti.CreateCommand())
@@ -122,6 +125,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Returns true when the submissions table already has the given column.
         private static bool HasSubmissionColumn(
     SqliteConnection baglanti,
     SqliteTransaction transaction,
@@ -145,6 +149,7 @@ namespace HomeworkTracker
             return false;
         }
 
+        // Adds missing columns and rules to the submissions table of an old database.
         private static void UpdateSubmissionSchema(
     SqliteConnection baglanti)
         {

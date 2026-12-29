@@ -5,6 +5,7 @@ namespace HomeworkTracker
 {
     internal static class AccountMigration
     {
+        // Adds the IsActive and PasswordHash columns to the users table of an old database.
         public static void Apply(SqliteConnection connection)
         {
             using (var transaction = connection.BeginTransaction())
