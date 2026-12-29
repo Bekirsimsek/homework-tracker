@@ -793,8 +793,28 @@ namespace HomeworkTracker
 
                     using (var okuyucu = komut.ExecuteReader())
                     {
+                        // A LEFT JOIN can return null submission fields for students
+                        // who have not submitted. Use a display-only schema instead of
+                        // inheriting the source tables' key and NOT NULL constraints.
                         DataTable tablo = new DataTable();
-                        tablo.Load(okuyucu);
+                        tablo.Columns.Add("SubmissionId", typeof(long));
+                        tablo.Columns.Add("ClassName", typeof(string));
+                        tablo.Columns.Add("Öğrenci", typeof(string));
+                        tablo.Columns.Add("Ödev", typeof(string));
+                        tablo.Columns.Add("Durum", typeof(string));
+                        tablo.Columns.Add("PDF Dosyası", typeof(string));
+                        tablo.Columns.Add("Teslim Tarihi", typeof(string));
+                        tablo.Columns.Add("SubmissionDescription", typeof(string));
+                        tablo.Columns.Add("Puan", typeof(long));
+
+                        while (okuyucu.Read())
+                        {
+                            // Each assignment/student pair is a separate display row.
+                            // Keep DBNull for missing submissions and ungraded work.
+                            object[] values = new object[tablo.Columns.Count];
+                            okuyucu.GetValues(values);
+                            tablo.Rows.Add(values);
+                        }
 
                         dgvTeslimler.DataSource = null;
                         dgvTeslimler.Columns.Clear();

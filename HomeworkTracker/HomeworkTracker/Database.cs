@@ -78,8 +78,8 @@ namespace HomeworkTracker
                 {
                     // Seed demo accounts only for a new database; renamed accounts must not reappear.
                     InsertDemoAccount(baglanti, "ogretmen1", "Deneme Öğretmen", AccountService.TeacherRole);
-                    InsertDemoAccount(baglanti, "ogrenci1", "Ayşe Yılmaz", AccountService.StudentRole);
-                    InsertDemoAccount(baglanti, "ogrenci2", "Mehmet Yılmaz", AccountService.StudentRole);
+                    InsertDemoAccount(baglanti, "ogrenci1", "Ayşe Yılmaz", AccountService.StudentRole, "DEMO-001");
+                    InsertDemoAccount(baglanti, "ogrenci2", "Mehmet Yılmaz", AccountService.StudentRole, "DEMO-002");
                     InsertSampleAssignment(baglanti);
                 }
 
@@ -88,17 +88,18 @@ namespace HomeworkTracker
         }
 
         // Adds a demo account with the password 1234 if it does not exist yet.
-        private static void InsertDemoAccount(SqliteConnection connection, string username, string fullName, string role)
+        private static void InsertDemoAccount(SqliteConnection connection, string username, string fullName, string role, string studentNumber = null)
         {
             using (var command = connection.CreateCommand())
             {
                 command.CommandText = @"INSERT OR IGNORE INTO Kullanicilar
-                    (KullaniciAdi, Sifre, PasswordHash, AdSoyad, Rol)
-                    VALUES (@username, '', @hash, @name, @role);";
+                    (KullaniciAdi, Sifre, PasswordHash, AdSoyad, Rol, StudentNumber)
+                    VALUES (@username, '', @hash, @name, @role, @studentNumber);";
                 command.Parameters.AddWithValue("@username", username);
                 command.Parameters.AddWithValue("@hash", PasswordService.Hash("1234"));
                 command.Parameters.AddWithValue("@name", fullName);
                 command.Parameters.AddWithValue("@role", role);
+                command.Parameters.AddWithValue("@studentNumber", (object)studentNumber ?? DBNull.Value);
                 command.ExecuteNonQuery();
             }
         }

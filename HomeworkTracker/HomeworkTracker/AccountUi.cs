@@ -15,7 +15,9 @@ namespace HomeworkTracker
             if (accountError != null)
                 message = Localization.SelectText(accountError.TurkishMessage, accountError.Message);
             else if (databaseError != null && databaseError.SqliteExtendedErrorCode == 2067)
-                message = Localization.SelectText("Bu kullanıcı adı zaten kullanılıyor.", "This username is already taken.");
+                message = databaseError.Message.IndexOf("StudentNumber", StringComparison.OrdinalIgnoreCase) >= 0
+                    ? Localization.SelectText("Bu öğrenci numarası zaten kullanılıyor.", "This student number is already taken.")
+                    : Localization.SelectText("Bu kullanıcı adı zaten kullanılıyor.", "This username is already taken.");
             else
             {
                 System.Diagnostics.Debug.WriteLine(error);

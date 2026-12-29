@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data;
+using System.Collections.Generic;
 using Microsoft.Data.Sqlite;
 
 namespace HomeworkTracker
@@ -172,7 +173,8 @@ namespace HomeworkTracker
                 AccountService.RequireTeacher(connection, transaction, teacherId);
                 command.Transaction = transaction;
                 command.CommandText = @"
-                    SELECT student.AdSoyad AS FullName,
+                    SELECT student.StudentNumber AS StudentNumber,
+                           student.AdSoyad AS FullName,
                            student.KullaniciAdi AS Username,
                            COUNT(DISTINCT c.Id) AS ClassCount,
                            student.IsActive AS IsActive
@@ -181,7 +183,7 @@ namespace HomeworkTracker
                     INNER JOIN Kullanicilar student ON student.Id = enrollment.StudentId
                     WHERE c.TeacherId = @teacherId
                       AND student.Rol = @studentRole
-                    GROUP BY student.Id, student.AdSoyad, student.KullaniciAdi, student.IsActive
+                    GROUP BY student.Id, student.StudentNumber, student.AdSoyad, student.KullaniciAdi, student.IsActive
                     ORDER BY student.AdSoyad, student.Id;";
                 command.Parameters.AddWithValue("@teacherId", teacherId);
                 command.Parameters.AddWithValue("@studentRole", AccountService.StudentRole);
@@ -199,10 +201,11 @@ namespace HomeworkTracker
             int teacherId,
             long classId)
         {
-            return Query(@"
+            return QueryForTeacher(teacherId, @"
 
                 SELECT
                     u.Id AS StudentId,
+                    u.StudentNumber AS StudentNumber,
                     u.AdSoyad AS FullName,
                     u.KullaniciAdi AS Username,
                     m.JoinedAt
@@ -221,7 +224,7 @@ namespace HomeworkTracker
 
                     AND u.Rol = 'Ogrenci'
 
-                ORDER BY u.AdSoyad;",
+                ORDER BY u.AdSoyad, u.Id;",
 
                 command =>
                 {
@@ -235,10 +238,11 @@ namespace HomeworkTracker
             int teacherId,
             long classId)
         {
-            return Query(@"
+            return QueryForTeacher(teacherId, @"
 
                 SELECT
                     u.Id AS StudentId,
+                    u.StudentNumber AS StudentNumber,
                     u.AdSoyad AS FullName,
                     u.KullaniciAdi AS Username
 
@@ -252,6 +256,8 @@ namespace HomeworkTracker
 
                     AND u.Rol = 'Ogrenci'
 
+                    AND u.IsActive = 1
+
                     AND NOT EXISTS (
                         SELECT 1
                         FROM ClassStudents m
@@ -261,7 +267,7 @@ namespace HomeworkTracker
                         AND m.StudentId = u.Id
                     )
 
-                ORDER BY u.AdSoyad;",
+                ORDER BY u.AdSoyad, u.Id;",
 
                 command =>
                 {
@@ -270,48 +276,47 @@ namespace HomeworkTracker
                 });
         }
 
-        // Adds a student to a class.
-        public static bool EnrollStudent(
-            int teacherId,
-            long classId,
-            long studentId)
+        // One transaction for the whole selection. A stale, inactive or unauthorized
+        // row aborts the batch; earlier inserts in the same batch are rolled back.
+        public static int EnrollStudents(int teacherId, long classId, IEnumerable<long> studentIds)
         {
-            return Execute(@"
+            if (studentIds == null) throw new ArgumentNullException(nameof(studentIds));
+            var uniqueIds = new HashSet<long>(studentIds);
+            if (uniqueIds.Count == 0) return 0;
 
-                INSERT INTO ClassStudents
-                    (ClassId, StudentId)
-
-                SELECT c.Id, u.Id
-
-                FROM Classes c
-
-                CROSS JOIN Kullanicilar u
-
-                WHERE c.Id = @classId
-
-                    AND c.TeacherId = @teacherId
-
-                    AND u.Id = @studentId
-
-                    AND u.Rol = 'Ogrenci'
-
-                    AND NOT EXISTS (
-                        SELECT 1
-                        FROM ClassStudents m
-
-                        WHERE m.ClassId = c.Id
-
-                        AND m.StudentId = u.Id
-                    );",
-
-                command =>
+            using (var connection = Database.OpenConnection())
+            using (var transaction = connection.BeginTransaction())
+            using (var command = connection.CreateCommand())
+            {
+                AccountService.RequireTeacher(connection, transaction, teacherId);
+                command.Transaction = transaction;
+                command.CommandText = @"
+                    INSERT INTO ClassStudents (ClassId, StudentId)
+                    SELECT c.Id, u.Id
+                    FROM Classes c
+                    CROSS JOIN Kullanicilar u
+                    WHERE c.Id = @classId
+                      AND c.TeacherId = @teacherId
+                      AND u.Id = @studentId
+                      AND u.Rol = 'Ogrenci'
+                      AND u.IsActive = 1
+                      AND NOT EXISTS (
+                          SELECT 1 FROM ClassStudents m
+                          WHERE m.ClassId = c.Id AND m.StudentId = u.Id
+                      );";
+                AddClassScope(command, teacherId, classId);
+                var studentParameter = command.Parameters.AddWithValue("@studentId", 0L);
+                foreach (long studentId in uniqueIds)
                 {
-                    AddClassScope(
-                        command, teacherId, classId);
-
-                    command.Parameters.AddWithValue(
-                        "@studentId", studentId);
-                });
+                    studentParameter.Value = studentId;
+                    if (command.ExecuteNonQuery() != 1)
+                        throw new AccountException(
+                            "Seçimde geçersiz, pasif veya zaten kayıtlı bir öğrenci var ya da sınıf size ait değil. Hiçbir öğrenci eklenmedi.",
+                            "A student is invalid, inactive or already enrolled, or the class is not yours. No students were added.");
+                }
+                transaction.Commit();
+                return uniqueIds.Count;
+            }
         }
 
         // Removes a student from a class when they have no submission in it.
@@ -359,6 +364,23 @@ namespace HomeworkTracker
                 });
         }
 
+        // Search locally without SQL or DataView expression interpolation.
+        public static DataTable FilterStudentRows(DataTable source, string searchText)
+        {
+            string search = (searchText ?? string.Empty).Trim();
+            if (search.Length == 0) return source;
+
+            var result = source.Clone();
+            foreach (DataRow row in source.Rows)
+            {
+                if (Convert.ToString(row["StudentNumber"]).IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    Convert.ToString(row["FullName"]).IndexOf(search, StringComparison.CurrentCultureIgnoreCase) >= 0 ||
+                    Convert.ToString(row["Username"]).IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0)
+                    result.ImportRow(row);
+            }
+            return result;
+        }
+
         // Checks that the class name is not empty and removes extra spaces.
         private static string ValidateClassName(
             string name)
@@ -384,6 +406,24 @@ namespace HomeworkTracker
 
             command.Parameters.AddWithValue(
                 "@classId", classId);
+        }
+
+        private static DataTable QueryForTeacher(int teacherId, string sql, Action<SqliteCommand> configure)
+        {
+            using (var connection = Database.OpenConnection())
+            using (var transaction = connection.BeginTransaction())
+            using (var command = connection.CreateCommand())
+            {
+                AccountService.RequireTeacher(connection, transaction, teacherId);
+                command.Transaction = transaction;
+                command.CommandText = sql;
+                configure(command);
+                var table = new DataTable();
+                using (var reader = command.ExecuteReader())
+                    table.Load(reader);
+                transaction.Commit();
+                return table;
+            }
         }
 
         // Runs a SELECT command and returns the result as a table.

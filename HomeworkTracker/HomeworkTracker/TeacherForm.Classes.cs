@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using MaterialSkin;
@@ -14,6 +15,18 @@ namespace HomeworkTracker
         private DataGridView classesGrid;
         private DataGridView enrolledStudentsGrid;
         private DataGridView availableStudentsGrid;
+        private MaterialTextBox2 enrolledSearchInput;
+        private MaterialTextBox2 availableSearchInput;
+        private MaterialButton selectResultsButton;
+        private MaterialButton clearEnrollmentSelectionButton;
+        private MaterialLabel enrollmentSelectionLabel;
+
+        private const string EnrollmentCheckboxName = "EnrollSelected";
+        private DataTable enrolledStudentRows = new DataTable();
+        private DataTable availableStudentRows = new DataTable();
+        private readonly HashSet<long> pendingEnrollmentIds = new HashSet<long>();
+        private long? enrollmentSelectionClassId;
+        private bool bindingMembershipLists;
 
         private MaterialTextBox2 classNameInput;
         private MaterialMultiLineTextBox2 classDescriptionInput;
@@ -82,14 +95,21 @@ namespace HomeworkTracker
             };
 
             rightLayout.RowStyles.Add(
-                new RowStyle(SizeType.Percent, 50));
+                new RowStyle(SizeType.Percent, 45));
 
             rightLayout.RowStyles.Add(
-                new RowStyle(SizeType.Percent, 50));
+                new RowStyle(SizeType.Percent, 55));
 
             classesGrid = CreateClassGrid();
             enrolledStudentsGrid = CreateClassGrid();
             availableStudentsGrid = CreateClassGrid();
+            enrolledSearchInput = CreateMembershipSearchInput("enrolledSearchInput");
+            availableSearchInput = CreateMembershipSearchInput("availableSearchInput");
+            selectResultsButton = CreateClassButton(SelectAvailableResults);
+            clearEnrollmentSelectionButton = CreateClassButton(ClearEnrollmentSelection);
+            enrollmentSelectionLabel = CreateClassLabel();
+            enrollmentSelectionLabel.Dock = DockStyle.Fill;
+            enrollmentSelectionLabel.TextAlign = ContentAlignment.MiddleLeft;
 
             classListTitle = CreateClassLabel();
             classDetailsTitle = CreateClassLabel();
@@ -140,12 +160,16 @@ namespace HomeworkTracker
             var enrolledCard = CreateMembershipCard(
                 enrolledStudentsTitle,
                 enrolledStudentsGrid,
-                removeStudentButton);
+                removeStudentButton,
+                enrolledSearchInput,
+                false);
 
             var availableCard = CreateMembershipCard(
                 availableStudentsTitle,
                 availableStudentsGrid,
-                enrollStudentButton);
+                enrollStudentButton,
+                availableSearchInput,
+                true);
 
             rightLayout.Controls.Add(enrolledCard, 0, 0);
 
@@ -170,8 +194,23 @@ namespace HomeworkTracker
             enrolledStudentsGrid.SelectionChanged +=
                 (sender, e) => UpdateMembershipButtons();
 
-            availableStudentsGrid.SelectionChanged +=
-                (sender, e) => UpdateMembershipButtons();
+            enrolledSearchInput.TextChanged += (sender, e) =>
+            {
+                if (!bindingMembershipLists)
+                    RunClassAction(() => RenderMembershipGrid(false));
+            };
+            availableSearchInput.TextChanged += (sender, e) =>
+            {
+                if (!bindingMembershipLists)
+                    RunClassAction(() => RenderMembershipGrid(true));
+            };
+            availableStudentsGrid.CurrentCellDirtyStateChanged += (sender, e) =>
+            {
+                if (!bindingMembershipLists && availableStudentsGrid.IsCurrentCellDirty &&
+                    availableStudentsGrid.CurrentCell is DataGridViewCheckBoxCell)
+                    availableStudentsGrid.CommitEdit(DataGridViewDataErrorContexts.Commit);
+            };
+            availableStudentsGrid.CellValueChanged += HandleEnrollmentCheckChanged;
 
             tabOgretmen.SelectedIndexChanged +=
                 (sender, e) =>
@@ -255,21 +294,80 @@ namespace HomeworkTracker
             return card;
         }
 
-        // Creates a card with a title and a student table.
+        private MaterialTextBox2 CreateMembershipSearchInput(string name)
+        {
+            return new MaterialTextBox2
+            {
+                Name = name,
+                Dock = DockStyle.Fill,
+                Margin = new Padding(3, 0, 0, 3),
+                MaxLength = 100
+            };
+        }
+
+        // Creates a searchable membership card with selection controls when adding students.
         private MaterialCard CreateMembershipCard(
-            MaterialLabel title,
-            DataGridView grid,
-            MaterialButton button)
+            MaterialLabel title, DataGridView grid, MaterialButton button,
+            MaterialTextBox2 search, bool allowBulkEnrollment)
         {
             var card = CreateClassCard();
+            var layout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = allowBulkEnrollment ? 4 : 3,
+                Margin = new Padding(0)
+            };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 50));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            if (allowBulkEnrollment)
+                layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
 
-            button.Dock = DockStyle.Bottom;
-            button.Height = 38;
+            var header = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 1,
+                Margin = new Padding(0)
+            };
+            header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45));
+            header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55));
+            header.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            title.Dock = DockStyle.Fill;
+            title.TextAlign = ContentAlignment.MiddleLeft;
+            header.Controls.Add(title, 0, 0);
+            header.Controls.Add(search, 1, 0);
+            layout.Controls.Add(header, 0, 0);
+            layout.Controls.Add(grid, 0, 1);
 
-            card.Controls.Add(grid);
-            card.Controls.Add(button);
-            card.Controls.Add(title);
+            int buttonRow = 2;
+            if (allowBulkEnrollment)
+            {
+                var selectionLayout = new TableLayoutPanel
+                {
+                    Dock = DockStyle.Fill,
+                    ColumnCount = 3,
+                    RowCount = 1,
+                    Margin = new Padding(0)
+                };
+                selectionLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 36));
+                selectionLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34));
+                selectionLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30));
+                selectionLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+                selectResultsButton.Type = MaterialButton.MaterialButtonType.Outlined;
+                clearEnrollmentSelectionButton.Type = MaterialButton.MaterialButtonType.Outlined;
+                selectionLayout.Controls.Add(selectResultsButton, 0, 0);
+                selectionLayout.Controls.Add(clearEnrollmentSelectionButton, 1, 0);
+                selectionLayout.Controls.Add(enrollmentSelectionLabel, 2, 0);
+                layout.Controls.Add(selectionLayout, 0, 2);
+                buttonRow = 3;
+            }
 
+            button.Dock = DockStyle.Fill;
+            layout.Controls.Add(button, 0, buttonRow);
+            card.Controls.Add(layout);
             return card;
         }
 
@@ -386,8 +484,14 @@ namespace HomeworkTracker
             clearClassButton.Text =
                 Localization.SelectText("Temizle", "Clear");
 
-            enrollStudentButton.Text =
-                Localization.SelectText("Öğrenci Ekle", "Enroll Student");
+            enrolledSearchInput.Hint =
+                Localization.SelectText("No / ad / kullanıcı", "No / name / username");
+            availableSearchInput.Hint = enrolledSearchInput.Hint;
+            selectResultsButton.Text =
+                Localization.SelectText("Sonuçları seç", "Select results");
+            clearEnrollmentSelectionButton.Text =
+                Localization.SelectText("Temizle", "Clear");
+            UpdateMembershipButtons();
 
             removeStudentButton.Text =
                 Localization.SelectText("Öğrenciyi Çıkar", "Remove Student");
@@ -518,43 +622,146 @@ namespace HomeworkTracker
         // Loads the students in the class and the students who can be added.
         private void RefreshMembershipLists()
         {
+            if (enrollmentSelectionClassId != selectedClassId)
+            {
+                pendingEnrollmentIds.Clear();
+                enrollmentSelectionClassId = selectedClassId;
+                // Search and selection belong to the currently selected class.
+                bindingMembershipLists = true;
+                try
+                {
+                    enrolledSearchInput.Clear();
+                    availableSearchInput.Clear();
+                }
+                finally
+                {
+                    bindingMembershipLists = false;
+                }
+            }
+
             if (selectedClassId.HasValue)
             {
-                BindClassGrid(
-                    enrolledStudentsGrid,
-
-                    ClassService.GetClassStudents(
-                        ogretmenId,
-                        selectedClassId.Value));
-
-                BindClassGrid(
-                    availableStudentsGrid,
-
-                    ClassService.GetAvailableStudents(
-                        ogretmenId,
-                        selectedClassId.Value));
+                enrolledStudentRows = ClassService.GetClassStudents(ogretmenId, selectedClassId.Value);
+                availableStudentRows = ClassService.GetAvailableStudents(ogretmenId, selectedClassId.Value);
             }
             else
             {
-                BindClassGrid(
-                    enrolledStudentsGrid, new DataTable());
-
-                BindClassGrid(
-                    availableStudentsGrid, new DataTable());
+                enrolledStudentRows = new DataTable();
+                availableStudentRows = new DataTable();
             }
 
-            HideClassColumn(
-                enrolledStudentsGrid, "StudentId");
+            var availableIds = new HashSet<long>();
+            foreach (DataRow row in availableStudentRows.Rows)
+                availableIds.Add(Convert.ToInt64(row["StudentId"]));
+            pendingEnrollmentIds.IntersectWith(availableIds);
 
-            HideClassColumn(
-                enrolledStudentsGrid, "JoinedAt");
+            RenderMembershipGrid(false);
+            RenderMembershipGrid(true);
+        }
 
-            HideClassColumn(
-                availableStudentsGrid, "StudentId");
+        private void RenderMembershipGrid(bool available)
+        {
+            DataGridView grid = available ? availableStudentsGrid : enrolledStudentsGrid;
+            DataTable source = available ? availableStudentRows : enrolledStudentRows;
+            MaterialTextBox2 search = available ? availableSearchInput : enrolledSearchInput;
+            bindingMembershipLists = true;
+            try
+            {
+                grid.ReadOnly = true;
+                BindClassGrid(grid, ClassService.FilterStudentRows(source, search.Text));
+                HideClassColumn(grid, "StudentId");
+                HideClassColumn(grid, "JoinedAt");
 
-            UpdateClassColumnHeaders();
-
+                if (available && grid.Columns.Contains("StudentId"))
+                {
+                    // Only the new checkbox column is editable; identity fields remain read-only.
+                    grid.ReadOnly = false;
+                    foreach (DataGridViewColumn column in grid.Columns)
+                    {
+                        column.ReadOnly = true;
+                        // Unbound checkbox cells must keep their identity; search replaces sorting here.
+                        column.SortMode = DataGridViewColumnSortMode.NotSortable;
+                    }
+                    var checkColumn = new DataGridViewCheckBoxColumn
+                    {
+                        Name = EnrollmentCheckboxName,
+                        HeaderText = "✓",
+                        AutoSizeMode = DataGridViewAutoSizeColumnMode.None,
+                        Width = 34,
+                        SortMode = DataGridViewColumnSortMode.NotSortable,
+                        ThreeState = false,
+                        ReadOnly = false,
+                        TrueValue = true,
+                        FalseValue = false
+                    };
+                    grid.Columns.Insert(0, checkColumn);
+                    checkColumn.DisplayIndex = 0;
+                    foreach (DataGridViewRow row in grid.Rows)
+                    {
+                        long id = Convert.ToInt64(row.Cells["StudentId"].Value);
+                        row.Cells[EnrollmentCheckboxName].Value = pendingEnrollmentIds.Contains(id);
+                    }
+                }
+                if (grid.Columns.Contains("StudentNumber"))
+                    grid.Columns["StudentNumber"].FillWeight = 28F;
+                if (grid.Columns.Contains("FullName"))
+                    grid.Columns["FullName"].FillWeight = 40F;
+                if (grid.Columns.Contains("Username"))
+                    grid.Columns["Username"].FillWeight = 32F;
+                grid.ClearSelection();
+                grid.CurrentCell = null;
+                UpdateClassColumnHeaders();
+            }
+            finally
+            {
+                bindingMembershipLists = false;
+            }
             UpdateMembershipButtons();
+        }
+
+        private void HandleEnrollmentCheckChanged(object sender, DataGridViewCellEventArgs e)
+        {
+            if (bindingMembershipLists || e.RowIndex < 0 || e.ColumnIndex < 0 ||
+                !availableStudentsGrid.Columns.Contains(EnrollmentCheckboxName) ||
+                e.ColumnIndex != availableStudentsGrid.Columns[EnrollmentCheckboxName].Index)
+                return;
+
+            var row = availableStudentsGrid.Rows[e.RowIndex];
+            long id = Convert.ToInt64(row.Cells["StudentId"].Value);
+            if (Equals(row.Cells[EnrollmentCheckboxName].Value, true))
+                pendingEnrollmentIds.Add(id);
+            else
+                pendingEnrollmentIds.Remove(id);
+            UpdateMembershipButtons();
+        }
+
+        private void SelectAvailableResults()
+        {
+            if (!selectedClassId.HasValue || !availableStudentsGrid.Columns.Contains(EnrollmentCheckboxName))
+                return;
+
+            // Only the current search results are added to the selection.
+            bindingMembershipLists = true;
+            try
+            {
+                foreach (DataGridViewRow row in availableStudentsGrid.Rows)
+                {
+                    long id = Convert.ToInt64(row.Cells["StudentId"].Value);
+                    pendingEnrollmentIds.Add(id);
+                    row.Cells[EnrollmentCheckboxName].Value = true;
+                }
+            }
+            finally
+            {
+                bindingMembershipLists = false;
+            }
+            UpdateMembershipButtons();
+        }
+
+        private void ClearEnrollmentSelection()
+        {
+            pendingEnrollmentIds.Clear();
+            RenderMembershipGrid(true);
         }
 
         // Hides a column of a table if it exists.
@@ -601,6 +808,10 @@ namespace HomeworkTracker
             })
             {
                 SetClassColumnHeader(
+                    grid, "StudentNumber",
+                    Localization.SelectText("Öğrenci No", "Student No."));
+
+                SetClassColumnHeader(
                     grid, "FullName",
                     Localization.SelectText("Ad Soyad", "Full Name"));
 
@@ -629,19 +840,23 @@ namespace HomeworkTracker
         // Turns the add and remove student buttons on or off.
         private void UpdateMembershipButtons()
         {
-            enrollStudentButton.Enabled =
-                selectedClassId.HasValue
+            if (bindingMembershipLists) return;
 
-                && GetSelectedId(
-                    availableStudentsGrid,
-                    "StudentId").HasValue;
+            bool hasClass = selectedClassId.HasValue;
+            int selectedCount = pendingEnrollmentIds.Count;
+            enrollStudentButton.Enabled = hasClass && selectedCount > 0;
+            enrollStudentButton.Text = selectedCount == 0
+                ? Localization.SelectText("Öğrenci Ekle", "Enroll Students")
+                : Localization.SelectText($"Seçilenleri Ekle ({selectedCount})", $"Enroll Selected ({selectedCount})");
+            selectResultsButton.Enabled = hasClass && availableStudentsGrid.Rows.Count > 0;
+            clearEnrollmentSelectionButton.Enabled = hasClass && selectedCount > 0;
+            enrollmentSelectionLabel.Text = Localization.SelectText(
+                $"Seçili: {selectedCount}", $"Selected: {selectedCount}");
+            enrolledSearchInput.Enabled = hasClass;
+            availableSearchInput.Enabled = hasClass;
 
-            removeStudentButton.Enabled =
-                selectedClassId.HasValue
-
-                && GetSelectedId(
-                    enrolledStudentsGrid,
-                    "StudentId").HasValue;
+            removeStudentButton.Enabled = hasClass &&
+                GetSelectedId(enrolledStudentsGrid, "StudentId").HasValue;
         }
 
         // Checks that a class name is written before saving.
@@ -750,32 +965,58 @@ namespace HomeworkTracker
             RefreshClassList();
         }
 
-        // Adds the selected student to the selected class.
+        // Confirms and enrolls the selected students in the class.
         private void HandleEnrollStudent()
         {
-            long? studentId = GetSelectedId(
-                availableStudentsGrid, "StudentId");
-
-            if (!selectedClassId.HasValue
-                || !studentId.HasValue)
+            if (!selectedClassId.HasValue || pendingEnrollmentIds.Count == 0)
                 return;
 
-            bool enrolled = ClassService.EnrollStudent(
-                ogretmenId,
-                selectedClassId.Value,
-                studentId.Value);
-
-            if (!enrolled)
+            // Selections survive search changes. Confirm the entire set, including hidden rows.
+            var studentIds = new List<long>();
+            var preview = new List<string>();
+            foreach (DataRow row in availableStudentRows.Rows)
             {
-                ShowClassWarning(
-                    Localization.SelectText(
-                        "Öğrenci eklenemedi.",
-                        "Student could not be enrolled."));
-
-                return;
+                long id = Convert.ToInt64(row["StudentId"]);
+                if (!pendingEnrollmentIds.Contains(id)) continue;
+                studentIds.Add(id);
+                if (preview.Count < 6)
+                {
+                    string number = Convert.ToString(row["StudentNumber"]);
+                    preview.Add(Convert.ToString(row["FullName"]) +
+                        (string.IsNullOrEmpty(number) ? string.Empty : " (" + number + ")"));
+                }
             }
+            if (studentIds.Count == 0) return;
 
-            RefreshClassList(selectedClassId);
+            string className = Convert.ToString(classesGrid.SelectedRows[0].Cells["ClassName"].Value);
+            string message = Localization.SelectText(
+                $"{studentIds.Count} öğrenci {className} sınıfına eklensin mi?",
+                $"Enroll {studentIds.Count} student(s) in {className}?") +
+                Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, preview);
+            if (studentIds.Count > preview.Count)
+                message += Environment.NewLine + Localization.SelectText(
+                    $"... ve {studentIds.Count - preview.Count} öğrenci daha",
+                    $"... and {studentIds.Count - preview.Count} more");
+
+            if (MessageBox.Show(this, message, Localization.SelectText("Onay", "Confirm"),
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                return;
+
+            try
+            {
+                int enrolled = ClassService.EnrollStudents(ogretmenId, selectedClassId.Value, studentIds);
+                pendingEnrollmentIds.Clear();
+                RefreshClassList(selectedClassId);
+                MessageBox.Show(this,
+                    Localization.SelectText($"{enrolled} öğrenci eklendi.", $"{enrolled} student(s) enrolled."),
+                    Localization.SelectText("Başarılı", "Success"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (AccountException ex)
+            {
+                AccountUi.ShowError(this, ex);
+                RefreshClassList(selectedClassId);
+            }
         }
 
         // Removes the selected student from the class after asking the teacher.
@@ -853,6 +1094,10 @@ namespace HomeworkTracker
             try
             {
                 action();
+            }
+            catch (AccountException ex)
+            {
+                AccountUi.ShowError(this, ex);
             }
             catch (Exception ex)
             {

@@ -5,7 +5,7 @@ namespace HomeworkTracker
 {
     internal static class AccountMigration
     {
-        // Adds the IsActive and PasswordHash columns to the users table of an old database.
+        // Adds missing account columns and the unique student-number index without replacing old rows.
         public static void Apply(SqliteConnection connection)
         {
             using (var transaction = connection.BeginTransaction())
@@ -28,6 +28,20 @@ namespace HomeworkTracker
                     command.CommandText = "ALTER TABLE Kullanicilar ADD COLUMN PasswordHash TEXT;";
                     command.ExecuteNonQuery();
                 }
+                // NULL preserves legacy students until an administrator enters the real number.
+                if (!columns.Contains("StudentNumber"))
+                {
+                    command.CommandText = @"ALTER TABLE Kullanicilar ADD COLUMN StudentNumber TEXT
+                        COLLATE NOCASE CHECK (StudentNumber IS NULL OR
+                            (Rol = 'Ogrenci' AND length(StudentNumber) BETWEEN 1 AND 32
+                             AND StudentNumber GLOB '[A-Za-z0-9]*'
+                             AND StudentNumber NOT GLOB '*[^A-Za-z0-9-]*'));";
+                    command.ExecuteNonQuery();
+                }
+                command.CommandText = @"CREATE UNIQUE INDEX IF NOT EXISTS UX_Users_StudentNumber
+                    ON Kullanicilar(StudentNumber COLLATE NOCASE)
+                    WHERE StudentNumber IS NOT NULL;";
+                command.ExecuteNonQuery();
                 transaction.Commit();
             }
         }
