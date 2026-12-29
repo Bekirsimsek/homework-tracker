@@ -47,6 +47,7 @@ namespace HomeworkTracker
 
         private bool bindingClassLists;
 
+        // Builds the classes tab: class list, class details and student lists.
         private void InitializeClassManagementTab()
         {
             tabClasses = new TabPage
@@ -224,6 +225,7 @@ namespace HomeworkTracker
             UpdateClassSelection();
         }
 
+        // Creates the card with the class name, description and buttons.
         private MaterialCard CreateClassDetailsCard()
         {
             var card = CreateClassCard();
@@ -303,6 +305,7 @@ namespace HomeworkTracker
             };
         }
 
+        // Creates a searchable membership card with selection controls when adding students.
         private MaterialCard CreateMembershipCard(
             MaterialLabel title, DataGridView grid, MaterialButton button,
             MaterialTextBox2 search, bool allowBulkEnrollment)
@@ -368,6 +371,7 @@ namespace HomeworkTracker
             return card;
         }
 
+        // Creates an empty card with the shared style.
         private MaterialCard CreateClassCard()
         {
             return new MaterialCard
@@ -378,6 +382,7 @@ namespace HomeworkTracker
             };
         }
 
+        // Creates a title label with the shared style.
         private MaterialLabel CreateClassLabel()
         {
             return new MaterialLabel
@@ -391,6 +396,7 @@ namespace HomeworkTracker
             };
         }
 
+        // Creates a button with the shared style and click action.
         private MaterialButton CreateClassButton(
             Action action)
         {
@@ -407,6 +413,7 @@ namespace HomeworkTracker
             return button;
         }
 
+        // Creates a read-only table with the shared style.
         private DataGridView CreateClassGrid()
         {
             var grid = new DataGridView
@@ -436,6 +443,7 @@ namespace HomeworkTracker
             return grid;
         }
 
+        // Writes all texts of the classes tab in the selected language.
         private void ApplyClassManagementLanguage()
         {
             if (tabClasses == null)
@@ -498,6 +506,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Puts new data into a table and removes the selection.
         private void BindClassGrid(
             DataGridView grid,
             DataTable data)
@@ -512,6 +521,7 @@ namespace HomeworkTracker
             grid.ClearSelection();
         }
 
+        // Loads the teacher's classes again and keeps the selected class if possible.
         private void RefreshClassList(
             long? preferredId = null,
             string preferredName = null)
@@ -578,6 +588,7 @@ namespace HomeworkTracker
             UpdateClassSelection();
         }
 
+        // Shows the selected class in the boxes and turns the buttons on or off.
         private void UpdateClassSelection()
         {
             selectedClassId = GetSelectedId(
@@ -608,6 +619,7 @@ namespace HomeworkTracker
             RefreshMembershipLists();
         }
 
+        // Loads the students in the class and the students who can be added.
         private void RefreshMembershipLists()
         {
             if (enrollmentSelectionClassId != selectedClassId)
@@ -752,6 +764,7 @@ namespace HomeworkTracker
             RenderMembershipGrid(true);
         }
 
+        // Hides a column of a table if it exists.
         private void HideClassColumn(
             DataGridView grid, string columnName)
         {
@@ -761,6 +774,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Changes the title of a column if it exists.
         private void SetClassColumnHeader(
             DataGridView grid,
             string columnName,
@@ -772,6 +786,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Writes the column titles of the class tables in the selected language.
         private void UpdateClassColumnHeaders()
         {
             SetClassColumnHeader(
@@ -806,6 +821,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Returns the id in the selected row of a table, or null when nothing is selected.
         private static long? GetSelectedId(
             DataGridView grid,
             string columnName)
@@ -821,6 +837,7 @@ namespace HomeworkTracker
                     .Cells[columnName].Value);
         }
 
+        // Turns the add and remove student buttons on or off.
         private void UpdateMembershipButtons()
         {
             if (bindingMembershipLists) return;
@@ -842,6 +859,7 @@ namespace HomeworkTracker
                 GetSelectedId(enrolledStudentsGrid, "StudentId").HasValue;
         }
 
+        // Checks that a class name is written before saving.
         private bool ValidateClassInput()
         {
             if (string.IsNullOrWhiteSpace(
@@ -858,6 +876,7 @@ namespace HomeworkTracker
             return true;
         }
 
+        // Creates a new class from the boxes.
         private void HandleCreateClass()
         {
             if (!ValidateClassInput())
@@ -883,6 +902,7 @@ namespace HomeworkTracker
             RefreshClassList(preferredName: name);
         }
 
+        // Saves the changes of the selected class.
         private void HandleUpdateClass()
         {
             if (!selectedClassId.HasValue
@@ -908,6 +928,7 @@ namespace HomeworkTracker
             RefreshClassList(selectedClassId);
         }
 
+        // Deletes the selected class after asking the teacher.
         private void HandleDeleteClass()
         {
             if (!selectedClassId.HasValue)
@@ -944,6 +965,7 @@ namespace HomeworkTracker
             RefreshClassList();
         }
 
+        // Confirms and enrolls the selected students in the class.
         private void HandleEnrollStudent()
         {
             if (!selectedClassId.HasValue || pendingEnrollmentIds.Count == 0)
@@ -997,6 +1019,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Removes the selected student from the class after asking the teacher.
         private void HandleRemoveStudent()
         {
             long? studentId = GetSelectedId(
@@ -1038,6 +1061,7 @@ namespace HomeworkTracker
             RefreshClassList(selectedClassId);
         }
 
+        // Empties the class boxes and removes the selection.
         private void ClearClassEditor()
         {
             bindingClassLists = true;
@@ -1054,6 +1078,7 @@ namespace HomeworkTracker
             UpdateClassSelection();
         }
 
+        // Shows a warning message on the classes tab.
         private void ShowClassWarning(string message)
         {
             MessageBox.Show(
@@ -1063,6 +1088,7 @@ namespace HomeworkTracker
                 MessageBoxIcon.Warning);
         }
 
+        // Runs a class action and shows a friendly message if something goes wrong.
         private void RunClassAction(Action action)
         {
             try

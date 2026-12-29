@@ -7,12 +7,14 @@ namespace HomeworkTracker
 {
     public partial class AdminSetupForm : MaterialForm
     {
+        // Empty constructor used by the Windows Forms designer.
         public AdminSetupForm()
         {
             InitializeComponent();
             ApplyLanguage();
         }
 
+        // Opens the first administrator setup window.
         internal AdminSetupForm(bool runtime) : this()
         {
             if (!runtime) return;
@@ -21,6 +23,7 @@ namespace HomeworkTracker
             FormClosed += (sender, e) => theme.RemoveFormToManage(this);
         }
 
+        // Writes the texts of the setup window in the selected language.
         private void ApplyLanguage()
         {
             Text = Localization.SelectText("Yönetici Kurulumu", "Administrator Setup");
@@ -34,6 +37,7 @@ namespace HomeworkTracker
             btnCancel.Text = Localization.SelectText("İptal", "Cancel");
         }
 
+        // Checks the boxes and creates the first administrator account.
         private void HandleCreateClick(object sender, EventArgs e)
         {
             if (txtPassword.Text != txtConfirm.Text)

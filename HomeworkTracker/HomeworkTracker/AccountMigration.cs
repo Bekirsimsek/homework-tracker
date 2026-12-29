@@ -5,6 +5,7 @@ namespace HomeworkTracker
 {
     internal static class AccountMigration
     {
+        // Adds missing account columns and the unique student-number index without replacing old rows.
         public static void Apply(SqliteConnection connection)
         {
             using (var transaction = connection.BeginTransaction())

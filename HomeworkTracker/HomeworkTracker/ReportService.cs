@@ -66,6 +66,7 @@ namespace HomeworkTracker
 
     internal static class ReportService
     {
+        // Collects the numbers for the teacher's reports: counts, averages and grade groups.
         public static TeacherReport Load(
             int teacherId,
             long classId = 0)

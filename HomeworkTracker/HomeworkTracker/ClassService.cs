@@ -7,6 +7,7 @@ namespace HomeworkTracker
 {
     internal static class ClassService
     {
+        // Returns the classes of a teacher with their student and assignment counts.
         public static DataTable GetClasses(int teacherId)
         {
             return Query(@"
@@ -41,6 +42,7 @@ namespace HomeworkTracker
                 });
         }
 
+        // Creates a new class for a teacher. Returns true when it was saved.
         public static bool CreateClass(
             int teacherId,
             string name,
@@ -87,6 +89,7 @@ namespace HomeworkTracker
                 });
         }
 
+        // Changes the name and description of a class.
         public static bool UpdateClass(
             int teacherId,
             long classId,
@@ -132,6 +135,7 @@ namespace HomeworkTracker
                 });
         }
 
+        // Deletes a class when it has no assignments.
         public static bool DeleteClass(
             int teacherId,
             long classId)
@@ -192,6 +196,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Returns the students of one class.
         public static DataTable GetClassStudents(
             int teacherId,
             long classId)
@@ -228,6 +233,7 @@ namespace HomeworkTracker
                 });
         }
 
+        // Returns active students who are not in this class yet.
         public static DataTable GetAvailableStudents(
             int teacherId,
             long classId)
@@ -313,6 +319,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Removes a student from a class when they have no submission in it.
         public static bool RemoveStudent(
             int teacherId,
             long classId,
@@ -374,6 +381,7 @@ namespace HomeworkTracker
             return result;
         }
 
+        // Checks that the class name is not empty and removes extra spaces.
         private static string ValidateClassName(
             string name)
         {
@@ -387,6 +395,7 @@ namespace HomeworkTracker
             return name.Trim();
         }
 
+        // Adds the teacher id and class id parameters to a command.
         private static void AddClassScope(
             SqliteCommand command,
             int teacherId,
@@ -417,6 +426,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Runs a SELECT command and returns the result as a table.
         private static DataTable Query(
             string sql,
             Action<SqliteCommand> configure)
@@ -439,6 +449,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Runs a command that changes data and returns true when one row changed.
         private static bool Execute(
             string sql,
             Action<SqliteCommand> configure)

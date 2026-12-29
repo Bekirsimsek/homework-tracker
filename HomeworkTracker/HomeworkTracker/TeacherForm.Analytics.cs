@@ -36,6 +36,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Builds the analytics tab with the class picker, summary cards and charts.
         private void InitializeAnalyticsTab()
         {
             tabAnalytics = new TabPage
@@ -192,6 +193,7 @@ namespace HomeworkTracker
             };
         }
 
+        // Creates one card that holds a title and a value or a chart.
         private MaterialCard CreateAnalyticsCard(
             Control content,
             int titleIndex,
@@ -222,6 +224,7 @@ namespace HomeworkTracker
             return card;
         }
 
+        // Creates an empty chart with the shared style.
         private Chart CreateChart()
         {
             var chart = new Chart
@@ -261,6 +264,7 @@ namespace HomeworkTracker
             return chart;
         }
 
+        // Writes the texts of the analytics tab in the selected language.
         private void ApplyAnalyticsLanguage()
         {
             if (tabAnalytics == null)
@@ -299,6 +303,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Loads the report numbers again and redraws the summary and the charts.
         private void RefreshAnalytics(bool refreshClasses = false)
         {
             try
@@ -355,6 +360,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Removes all data from a chart.
         private void ClearChart(Chart chart)
         {
             chart.Series.Clear();
@@ -362,6 +368,7 @@ namespace HomeworkTracker
             chart.Legends.Clear();
         }
 
+        // Shows a "No data available" title in an empty chart.
         private void ShowEmptyChart(Chart chart)
         {
             chart.ChartAreas[0].AxisX.Enabled =
@@ -382,6 +389,7 @@ namespace HomeworkTracker
             });
         }
 
+        // Draws the doughnut chart of submitted and missing work.
         private void PopulateSubmissionChart(TeacherReport report)
         {
             ClearChart(submissionChart);
@@ -464,6 +472,7 @@ namespace HomeworkTracker
             submissionChart.Series.Add(series);
         }
 
+        // Draws the column chart that shows how many grades are in each range.
         private void PopulateGradeDistributionChart(
             TeacherReport report)
         {
@@ -523,6 +532,7 @@ namespace HomeworkTracker
             gradeDistributionChart.Series.Add(series);
         }
 
+        // Draws the bar chart with the average grade of each assignment.
         private void PopulateAverageGradeChart(
             TeacherReport report)
         {
@@ -597,11 +607,13 @@ namespace HomeworkTracker
 
             averageGradeChart.Series.Add(series);
         }
+        // Runs when the teacher screen loads. It does nothing at the moment.
         private void HandleTeacherFormLoad(object sender, EventArgs e)
         {
 
         }
 
+        // Returns the class chosen in the analytics tab, or 0 for all classes.
         private long GetSelectedAnalyticsClassId()
         {
             long classId;
@@ -619,6 +631,7 @@ namespace HomeworkTracker
         }
 
 
+        // Fills the class picker of the analytics tab.
         private void RefreshAnalyticsClasses()
         {
             long selectedClassId =

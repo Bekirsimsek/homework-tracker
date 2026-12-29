@@ -14,6 +14,7 @@ namespace HomeworkTracker
             get { return Ingilizce ? "TR" : "EN"; }
         }
 
+        // Switches the program between Turkish and English.
         public static void ToggleLanguage()
         {
             Ingilizce = !Ingilizce;
@@ -24,13 +25,13 @@ namespace HomeworkTracker
                 new CultureInfo(Ingilizce ? "en-US" : "tr-TR");
         }
 
-        // Seçili dile göre iki yazıdan birini verir.
+        // Returns the Turkish or the English text, depending on the selected language.
         public static string SelectText(string turkce, string ingilizce)
         {
             return Ingilizce ? ingilizce : turkce;
         }
 
-        // Sütunun adı (kodda kullandığımız) değişmez, sadece başlığı değişir.
+        // Changes only the title of a table column. The column name in the code stays the same.
         public static void SetColumnHeader(DataGridView tablo, string sutun, string ingilizce)
         {
             if (tablo.Columns.Contains(sutun))

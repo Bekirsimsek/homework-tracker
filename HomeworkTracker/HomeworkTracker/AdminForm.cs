@@ -21,6 +21,7 @@ namespace HomeworkTracker
             ApplyLanguage();
         }
 
+        // Opens the admin panel for the signed-in administrator and loads the accounts.
         internal AdminForm(int adminId, string adminName) : this()
         {
             this.adminId = adminId;
@@ -35,6 +36,7 @@ namespace HomeworkTracker
             };
         }
 
+        // Writes all texts on the admin screen again in the selected language.
         private void ApplyLanguage()
         {
             refreshing = true;
@@ -87,6 +89,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Loads the accounts from the database again and shows them.
         private void RefreshAccounts()
         {
             accounts = AccountService.GetManagedAccounts(adminId);
@@ -94,6 +97,7 @@ namespace HomeworkTracker
             UpdateSummary();
         }
 
+        // Fills the account table, using the role filter and the search text.
         private void RenderAccounts()
         {
             refreshing = true;
@@ -125,6 +129,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Shows how many teachers, students and inactive accounts there are.
         private void UpdateSummary()
         {
             int teachers = 0, students = 0, inactive = 0;
@@ -138,11 +143,13 @@ namespace HomeworkTracker
                 $"Teachers: {teachers}    Students: {students}    Inactive: {inactive}");
         }
 
+        // Updates the table when the role filter or the search text changes.
         private void HandleFilterChanged(object sender, EventArgs e)
         {
             if (!refreshing) RenderAccounts();
         }
 
+        // Shows the details of the account the admin clicked on.
         private void HandleSelectionChanged(object sender, EventArgs e)
         {
             if (refreshing) return;
@@ -161,6 +168,7 @@ namespace HomeworkTracker
             UpdateButtons();
         }
 
+        // Empties the detail boxes and removes the selection.
         private void ClearDetails()
         {
             selectedAccount = null;
@@ -172,6 +180,7 @@ namespace HomeworkTracker
             UpdateButtons();
         }
 
+        // Turns the buttons on or off, depending on whether an account is selected.
         private void UpdateButtons()
         {
             bool selected = selectedAccount != null;
@@ -194,6 +203,7 @@ namespace HomeworkTracker
             if (!refreshing) UpdateButtons();
         }
 
+        // Creates a new account from the values in the boxes.
         private void HandleCreateClick(object sender, EventArgs e)
         {
             if (selectedAccount != null) return;
@@ -209,6 +219,7 @@ namespace HomeworkTracker
             });
         }
 
+        // Saves the name, username and student number of the selected account.
         private void HandleUpdateClick(object sender, EventArgs e)
         {
             if (selectedAccount == null) return;
@@ -221,6 +232,7 @@ namespace HomeworkTracker
             });
         }
 
+        // Sets a new password for the selected account after asking the admin.
         private void HandleResetClick(object sender, EventArgs e)
         {
             if (selectedAccount == null || !Confirm(T("Seçili hesabın şifresi sıfırlansın mı?", "Reset the selected account's password?"))) return;
@@ -232,6 +244,7 @@ namespace HomeworkTracker
             });
         }
 
+        // Turns the selected account on or off after asking the admin.
         private void HandleStatusClick(object sender, EventArgs e)
         {
             if (selectedAccount == null) return;
@@ -249,6 +262,7 @@ namespace HomeworkTracker
             });
         }
 
+        // Clears the boxes so the admin can enter a new account.
         private void HandleClearClick(object sender, EventArgs e)
         {
             dgvAccounts.ClearSelection();
@@ -257,6 +271,7 @@ namespace HomeworkTracker
             txtFullName.Focus();
         }
 
+        // Switches between Turkish and English.
         private void HandleLanguageClick(object sender, EventArgs e)
         {
             Localization.ToggleLanguage();
@@ -265,16 +280,20 @@ namespace HomeworkTracker
 
         private void HandleLogoutClick(object sender, EventArgs e) => Close();
 
+        // Short helper that picks the Turkish or the English text.
         private static string T(string turkish, string english) => Localization.SelectText(turkish, english);
         private static string RoleText(string role) => role == AccountService.TeacherRole ? T("Öğretmen", "Teacher") : T("Öğrenci", "Student");
         private static string StatusText(bool active) => active ? T("Aktif", "Active") : T("Pasif", "Inactive");
 
+        // Asks the admin a yes or no question and returns the answer.
         private bool Confirm(string message) => MessageBox.Show(this, message, T("Onay", "Confirm"),
             MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
 
+        // Shows a short success message.
         private void ShowSuccess(string message) => MessageBox.Show(this, message, T("Başarılı", "Success"),
             MessageBoxButtons.OK, MessageBoxIcon.Information);
 
+        // Runs an action and shows a friendly message if something goes wrong.
         private void RunAction(Action action)
         {
             try { action(); }

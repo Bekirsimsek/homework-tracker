@@ -11,6 +11,7 @@ namespace HomeworkTracker
         private const int HashSize = 32;
         private const string Algorithm = "pbkdf2-sha256";
 
+        // Turns a password into a salted PBKDF2 hash that is safe to store.
         public static string Hash(string password)
         {
             var salt = new byte[SaltSize];
@@ -22,6 +23,7 @@ namespace HomeworkTracker
                 + "$" + Convert.ToBase64String(salt) + "$" + Convert.ToBase64String(hash);
         }
 
+        // Checks if a password matches a stored hash.
         public static bool Verify(string password, string encodedHash)
         {
             if (password == null || string.IsNullOrEmpty(encodedHash)) return false;
@@ -50,6 +52,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Calculates the PBKDF2-SHA256 hash bytes from a password and a salt.
         private static byte[] Derive(string password, byte[] salt, int iterations)
         {
             using (var derivation = new Rfc2898DeriveBytes(password, salt, iterations, HashAlgorithmName.SHA256))

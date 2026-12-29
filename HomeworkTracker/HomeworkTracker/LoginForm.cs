@@ -16,6 +16,7 @@ namespace HomeworkTracker
     public partial class LoginForm : MaterialForm
     {
         private int yanlisDeneme = 0;
+        // Prepares the login screen, the theme and the language.
         public LoginForm()
         {
             InitializeComponent();
@@ -32,13 +33,14 @@ namespace HomeworkTracker
             Load += (sender, e) => RefreshSetupButton();
         }
 
+        // Switches between Turkish and English.
         private void HandleLanguageButtonClick(object sender, EventArgs e)
         {
             Localization.ToggleLanguage();
             ApplyLanguage();
         }
 
-        // Ekrandaki yazıları seçili dile göre yeniden yazar.
+        // Writes all texts on the login screen again in the selected language.
         private void ApplyLanguage()
         {
             Text = Localization.SelectText("Ödev Takip", "Homework Tracker");
@@ -53,11 +55,13 @@ namespace HomeworkTracker
             Invalidate(true);
         }
 
+        // Shows or hides the password when the check box changes.
         private void HandleShowPasswordCheckedChanged(object sender, EventArgs e)
         {
             txtSifre.UseSystemPasswordChar = !chkSifreGoster.Checked;
         }
 
+        // Checks the login and opens the screen of the user's role. Closes the program after 3 wrong tries.
         private void HandleSignInClick(object sender, EventArgs e)
         {
 
@@ -135,6 +139,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Shows the first admin setup button only when there is no admin yet.
         private void RefreshSetupButton()
         {
             try
@@ -150,6 +155,7 @@ namespace HomeworkTracker
             }
         }
 
+        // Opens the window that creates the first administrator.
         private void HandleAdminSetupClick(object sender, EventArgs e)
         {
             try
