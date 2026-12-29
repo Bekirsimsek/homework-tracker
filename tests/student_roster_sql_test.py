@@ -55,6 +55,7 @@ ENROLLED = one_sql("ClassService.cs", "u.StudentNumber AS StudentNumber,\n      
 ROSTER = one_sql("ClassService.cs", "SELECT student.StudentNumber AS StudentNumber")
 REMOVE = one_sql("ClassService.cs", "DELETE FROM ClassStudents")
 REPORT = one_sql("ReportService.cs", "a.Baslik AS Title")
+SUBMISSIONS = one_sql("TeacherForm.cs", "t.Id AS SubmissionId")
 
 
 def initialize_existing_schema(conn):
@@ -193,6 +194,40 @@ def main():
             assert conn.execute("PRAGMA foreign_key_check").fetchall() == []
             assert conn.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
             print("PASS 500-row batch, deduplication, rollback on invalid/duplicate/unauthorized enrollment, inactive filtering, historical submission protection and integrity")
+
+            # A mixed list uses a LEFT JOIN: several missing submissions have
+            # the same NULL ID and all their submission-specific values are NULL.
+            # Include duplicate student names and a second assignment.
+            with conn:
+                conn.execute("UPDATE Kullanicilar SET AdSoyad='Same Name' WHERE Id IN (?,?)", (bulk_ids[0], bulk_ids[1]))
+                conn.executemany("""INSERT INTO OdevTanimlari
+                    (Id,OgretmenId,Baslik,BaslangicTarihi,BitisTarihi,ClassId)
+                    VALUES(?,?,?,?,?,?)""", [
+                        (2,2,"Current","2024-01-01 00:00:00","2099-01-01 00:00:00",2),
+                        (3,2,"Current 2","2024-01-01 00:00:00","2099-01-01 00:00:00",2),
+                        (4,5,"Other teacher","2024-01-01 00:00:00","2099-01-01 00:00:00",3),
+                    ])
+                conn.executemany("""INSERT INTO Odevler
+                    (OgrenciId,Baslik,DosyaAdi,Dosya,YuklemeTarihi,Puan,OdevTanimId,TeslimAciklamasi)
+                    VALUES(?, 'Current', 'file.pdf', X'255044462D', '2026-01-01 00:00:00', ?, 2, 'Note')""",
+                    [(bulk_ids[0], 90), (bulk_ids[1], None)])
+            results = conn.execute(SUBMISSIONS, dict(ogretmenId=2,classId=2))
+            assert [column[0] for column in results.description] == [
+                "SubmissionId", "ClassName", "Öğrenci", "Ödev", "Durum",
+                "PDF Dosyası", "Teslim Tarihi", "SubmissionDescription", "Puan"]
+            rows = results.fetchall()
+            assert len(rows) == 1004
+            missing = [row for row in rows if row[0] is None]
+            submitted = [row for row in rows if row[0] is not None]
+            assert len(missing) == 1002 and len(submitted) == 2
+            assert all(row[4] == "Teslim Edilmedi" and row[5:] == (None,) * 4 for row in missing)
+            assert all(row[2] == "Same Name" and row[4] == "Teslim Edildi" for row in submitted)
+            assert {row[8] for row in submitted} == {90, None}
+            assert len(conn.execute(SUBMISSIONS, dict(ogretmenId=2,classId=0)).fetchall()) == 1005
+            assert conn.execute(SUBMISSIONS, dict(ogretmenId=2,classId=3)).fetchall() == []
+            assert conn.execute("PRAGMA foreign_key_check").fetchall() == []
+            print("PASS submission query preserves missing, ungraded and graded rows, repeated student names, filters and teacher isolation")
+
 
 
 if __name__ == "__main__":
