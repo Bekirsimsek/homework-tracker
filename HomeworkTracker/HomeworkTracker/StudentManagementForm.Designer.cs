@@ -21,7 +21,9 @@ namespace HomeworkTracker
             this.lblTitle = new MaterialLabel();
             this.lblSummary = new MaterialLabel();
             this.btnLanguage = new MaterialButton();
+            this.txtSearch = new MaterialTextBox2();
             this.dgvStudents = new DataGridView();
+            this.colStudentNumber = new DataGridViewTextBoxColumn();
             this.colFullName = new DataGridViewTextBoxColumn();
             this.colUsername = new DataGridViewTextBoxColumn();
             this.colClassCount = new DataGridViewTextBoxColumn();
@@ -40,6 +42,7 @@ namespace HomeworkTracker
             this.cardStudents.Controls.Add(this.lblTitle);
             this.cardStudents.Controls.Add(this.lblSummary);
             this.cardStudents.Controls.Add(this.btnLanguage);
+            this.cardStudents.Controls.Add(this.txtSearch);
             this.cardStudents.Controls.Add(this.dgvStudents);
             //
             // lblTitle
@@ -58,9 +61,9 @@ namespace HomeworkTracker
             this.lblSummary.FontType = MaterialSkin.MaterialSkinManager.fontType.Body2;
             this.lblSummary.Location = new Point(16, 52);
             this.lblSummary.Name = "lblSummary";
-            this.lblSummary.Size = new Size(696, 28);
+            this.lblSummary.Size = new Size(270, 28);
             this.lblSummary.TabIndex = 1;
-            this.lblSummary.Text = "No students enrolled in your classes.";
+            this.lblSummary.Text = "Total students: 0";
             //
             // btnLanguage
             //
@@ -72,6 +75,16 @@ namespace HomeworkTracker
             this.btnLanguage.Text = "EN";
             this.btnLanguage.Type = MaterialButton.MaterialButtonType.Outlined;
             this.btnLanguage.Click += new System.EventHandler(this.HandleLanguageButtonClick);
+            //
+            // txtSearch
+            //
+            this.txtSearch.Name = "txtSearch";
+            this.txtSearch.Location = new Point(300, 50);
+            this.txtSearch.Size = new Size(412, 48);
+            this.txtSearch.TabIndex = 3;
+            this.txtSearch.MaxLength = 100;
+            this.txtSearch.Hint = "Student no, name or username";
+            this.txtSearch.TextChanged += new System.EventHandler(this.HandleSearchChanged);
             //
             // dgvStudents
             //
@@ -104,46 +117,50 @@ namespace HomeworkTracker
             };
             this.dgvStudents.EnableHeadersVisualStyles = false;
             this.dgvStudents.GridColor = Color.Gainsboro;
-            this.dgvStudents.Location = new Point(16, 90);
+            this.dgvStudents.Location = new Point(16, 106);
             this.dgvStudents.MultiSelect = false;
             this.dgvStudents.Name = "dgvStudents";
             this.dgvStudents.ReadOnly = true;
             this.dgvStudents.RowHeadersVisible = false;
             this.dgvStudents.RowTemplate.Height = 34;
             this.dgvStudents.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            this.dgvStudents.Size = new Size(696, 338);
-            this.dgvStudents.TabIndex = 3;
+            this.dgvStudents.Size = new Size(696, 322);
+            this.dgvStudents.TabIndex = 4;
             this.dgvStudents.Columns.AddRange(new DataGridViewColumn[] {
-                this.colFullName, this.colUsername, this.colClassCount, this.colStatus });
+                this.colStudentNumber, this.colFullName, this.colUsername, this.colClassCount, this.colStatus });
             this.dgvStudents.CellFormatting += new DataGridViewCellFormattingEventHandler(this.HandleStudentCellFormatting);
             //
-            // colFullName
+            // colStudentNumber
             //
+            this.colStudentNumber.Name = "colStudentNumber";
+            this.colStudentNumber.DataPropertyName = "StudentNumber";
+            this.colStudentNumber.HeaderText = "Student No.";
+            this.colStudentNumber.FillWeight = 22F;
             this.colFullName.Name = "colFullName";
             this.colFullName.DataPropertyName = "FullName";
             this.colFullName.HeaderText = "Full Name";
-            this.colFullName.FillWeight = 34F;
+            this.colFullName.FillWeight = 29F;
             //
             // colUsername
             //
             this.colUsername.Name = "colUsername";
             this.colUsername.DataPropertyName = "Username";
             this.colUsername.HeaderText = "Username";
-            this.colUsername.FillWeight = 30F;
+            this.colUsername.FillWeight = 25F;
             //
             // colClassCount
             //
             this.colClassCount.Name = "colClassCount";
             this.colClassCount.DataPropertyName = "ClassCount";
             this.colClassCount.HeaderText = "Classes";
-            this.colClassCount.FillWeight = 18F;
+            this.colClassCount.FillWeight = 12F;
             //
             // colStatus
             //
             this.colStatus.Name = "colStatus";
             this.colStatus.DataPropertyName = "IsActive";
             this.colStatus.HeaderText = "Status";
-            this.colStatus.FillWeight = 18F;
+            this.colStatus.FillWeight = 12F;
             //
             // StudentManagementForm
             //
@@ -164,7 +181,9 @@ namespace HomeworkTracker
         private MaterialLabel lblTitle;
         private MaterialLabel lblSummary;
         private MaterialButton btnLanguage;
+        private MaterialTextBox2 txtSearch;
         private DataGridView dgvStudents;
+        private DataGridViewTextBoxColumn colStudentNumber;
         private DataGridViewTextBoxColumn colFullName;
         private DataGridViewTextBoxColumn colUsername;
         private DataGridViewTextBoxColumn colClassCount;

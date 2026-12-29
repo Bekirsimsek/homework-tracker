@@ -46,7 +46,7 @@ namespace HomeworkTracker
                 btnLogout.Text = T("Çıkış yap", "Log out");
                 lblAccounts.Text = T("Kullanıcı Hesapları", "User Accounts");
                 lblFilter.Text = T("Rol", "Role");
-                txtSearch.Hint = T("Ad veya kullanıcı adı ara", "Search name or username");
+                txtSearch.Hint = T("Öğrenci no, ad veya kullanıcı adı", "Student no, name or username");
                 int filter = Math.Max(0, cmbFilter.SelectedIndex);
                 int role = Math.Max(0, cmbRole.SelectedIndex);
                 cmbFilter.Items.Clear();
@@ -59,11 +59,13 @@ namespace HomeworkTracker
                 lblRole.Text = T("Rol", "Role");
                 txtFullName.Hint = T("Ad Soyad", "Full Name");
                 txtUsername.Hint = T("Kullanıcı Adı", "Username");
+                txtStudentNumber.Hint = T("Öğrenci Numarası", "Student Number");
                 txtPassword.Hint = T("Yeni şifre (en az 12 karakter)", "New password (min. 12 characters)");
                 btnCreate.Text = T("Oluştur", "Create");
                 btnUpdate.Text = T("Güncelle", "Update");
                 btnReset.Text = T("Şifreyi sıfırla", "Reset password");
                 btnClear.Text = T("Temizle", "Clear");
+                colStudentNumber.HeaderText = T("Öğrenci No", "Student No.");
                 colFullName.HeaderText = T("Ad Soyad", "Full Name");
                 colUsername.HeaderText = T("Kullanıcı Adı", "Username");
                 colRole.HeaderText = T("Rol", "Role");
@@ -106,9 +108,10 @@ namespace HomeworkTracker
                     if (filterRole != null && account.Role != filterRole) continue;
                     if (search.Length > 0 &&
                         account.FullName.IndexOf(search, StringComparison.CurrentCultureIgnoreCase) < 0 &&
-                        account.Username.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0)
+                        account.Username.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0 &&
+                        (account.StudentNumber ?? string.Empty).IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0)
                         continue;
-                    int index = dgvAccounts.Rows.Add(account.FullName, account.Username,
+                    int index = dgvAccounts.Rows.Add(account.StudentNumber ?? string.Empty, account.FullName, account.Username,
                         RoleText(account.Role), StatusText(account.IsActive));
                     dgvAccounts.Rows[index].Tag = account;
                 }
@@ -153,6 +156,7 @@ namespace HomeworkTracker
             txtFullName.Text = selectedAccount.FullName;
             txtUsername.Text = selectedAccount.Username;
             cmbRole.SelectedIndex = selectedAccount.Role == AccountService.TeacherRole ? 0 : 1;
+            txtStudentNumber.Text = selectedAccount.StudentNumber ?? string.Empty;
             txtPassword.Clear();
             UpdateButtons();
         }
@@ -162,6 +166,7 @@ namespace HomeworkTracker
             selectedAccount = null;
             txtFullName.Clear();
             txtUsername.Clear();
+            txtStudentNumber.Clear();
             txtPassword.Clear();
             cmbRole.SelectedIndex = 0;
             UpdateButtons();
@@ -171,6 +176,11 @@ namespace HomeworkTracker
         {
             bool selected = selectedAccount != null;
             cmbRole.Enabled = !selected;
+            bool isStudent = selected
+                ? selectedAccount.Role == AccountService.StudentRole
+                : cmbRole.SelectedIndex == 1;
+            txtStudentNumber.Enabled = isStudent;
+            if (!isStudent) txtStudentNumber.Clear();
             btnCreate.Enabled = !selected;
             btnUpdate.Enabled = selected;
             btnReset.Enabled = selected;
@@ -179,13 +189,19 @@ namespace HomeworkTracker
                 ? T("Etkinleştir", "Activate") : T("Devre dışı bırak", "Deactivate");
         }
 
+        private void HandleRoleChanged(object sender, EventArgs e)
+        {
+            if (!refreshing) UpdateButtons();
+        }
+
         private void HandleCreateClick(object sender, EventArgs e)
         {
             if (selectedAccount != null) return;
             RunAction(() =>
             {
                 AccountService.CreateAccount(adminId, txtFullName.Text, txtUsername.Text, txtPassword.Text,
-                    cmbRole.SelectedIndex == 0 ? AccountService.TeacherRole : AccountService.StudentRole);
+                    cmbRole.SelectedIndex == 0 ? AccountService.TeacherRole : AccountService.StudentRole,
+                    txtStudentNumber.Text);
                 cmbFilter.SelectedIndex = 0;
                 txtSearch.Clear();
                 RefreshAccounts();
@@ -198,7 +214,8 @@ namespace HomeworkTracker
             if (selectedAccount == null) return;
             RunAction(() =>
             {
-                AccountService.UpdateAccount(adminId, selectedAccount.Id, txtFullName.Text, txtUsername.Text);
+                AccountService.UpdateAccount(adminId, selectedAccount.Id, txtFullName.Text, txtUsername.Text,
+                    txtStudentNumber.Text);
                 RefreshAccounts();
                 ShowSuccess(T("Hesap güncellendi.", "Account updated."));
             });

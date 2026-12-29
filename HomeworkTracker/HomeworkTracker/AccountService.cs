@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using Microsoft.Data.Sqlite;
 
 namespace HomeworkTracker
@@ -22,14 +23,16 @@ namespace HomeworkTracker
         public string FullName { get; }
         public string Role { get; }
         public bool IsActive { get; }
+        public string StudentNumber { get; }
 
-        public UserAccount(int id, string username, string fullName, string role, bool isActive)
+        public UserAccount(int id, string username, string fullName, string role, bool isActive, string studentNumber)
         {
             Id = id;
             Username = username;
             FullName = fullName;
             Role = role;
             IsActive = isActive;
+            StudentNumber = studentNumber;
         }
     }
 
@@ -40,6 +43,7 @@ namespace HomeworkTracker
         public const string TeacherRole = "Ogretmen";
         public const string StudentRole = "Ogrenci";
         public const int MinimumManagedPasswordLength = 12;
+        public const int MaximumStudentNumberLength = 32;
 
         public static bool NeedsAdminSetup()
         {
@@ -61,15 +65,15 @@ namespace HomeworkTracker
                 string passwordHash;
                 using (var command = connection.CreateCommand())
                 {
-                    command.CommandText = @"SELECT Id, KullaniciAdi, AdSoyad, Rol, IsActive, Sifre, PasswordHash
+                    command.CommandText = @"SELECT Id, KullaniciAdi, AdSoyad, Rol, IsActive, StudentNumber, Sifre, PasswordHash
                         FROM Kullanicilar WHERE KullaniciAdi = @username;";
                     command.Parameters.AddWithValue("@username", username);
                     using (var reader = command.ExecuteReader())
                     {
                         if (!reader.Read()) return null;
                         account = ReadAccount(reader);
-                        legacyPassword = reader.GetString(5);
-                        passwordHash = reader.IsDBNull(6) ? null : reader.GetString(6);
+                        legacyPassword = reader.GetString(6);
+                        passwordHash = reader.IsDBNull(7) ? null : reader.GetString(7);
                     }
                 }
 
@@ -114,7 +118,7 @@ namespace HomeworkTracker
                 if (Convert.ToInt64(command.ExecuteScalar()) != 0)
                     throw new AccountException("Yönetici hesabı zaten oluşturulmuş.", "An administrator account already exists.");
 
-                InsertAccount(connection, transaction, fullName, username, hash, AdminRole);
+                InsertAccount(connection, transaction, fullName, username, hash, AdminRole, null);
                 transaction.Commit();
             }
         }
@@ -127,7 +131,7 @@ namespace HomeworkTracker
             {
                 RequireAdmin(connection, transaction, adminId);
                 command.Transaction = transaction;
-                command.CommandText = @"SELECT Id, KullaniciAdi, AdSoyad, Rol, IsActive
+                command.CommandText = @"SELECT Id, KullaniciAdi, AdSoyad, Rol, IsActive, StudentNumber
                     FROM Kullanicilar WHERE Rol IN ('Ogretmen', 'Ogrenci') ORDER BY AdSoyad, Id;";
                 var accounts = new List<UserAccount>();
                 using (var reader = command.ExecuteReader())
@@ -137,32 +141,59 @@ namespace HomeworkTracker
             }
         }
 
-        public static void CreateAccount(int adminId, string fullName, string username, string password, string role)
+        public static void CreateAccount(int adminId, string fullName, string username, string password, string role, string studentNumber)
         {
             if (role != TeacherRole && role != StudentRole)
                 throw new AccountException("Geçersiz kullanıcı rolü.", "Invalid account role.");
             ValidateIdentity(fullName, username);
             ValidatePassword(password);
+            studentNumber = NormalizeStudentNumber(role, studentNumber, false);
             string hash = PasswordService.Hash(password);
             using (var connection = Database.OpenConnection())
             using (var transaction = connection.BeginTransaction())
             {
                 RequireAdmin(connection, transaction, adminId);
-                InsertAccount(connection, transaction, fullName, username, hash, role);
+                EnsureStudentNumberAvailable(connection, transaction, studentNumber, 0);
+                InsertAccount(connection, transaction, fullName, username, hash, role, studentNumber);
                 transaction.Commit();
             }
         }
 
-        public static void UpdateAccount(int adminId, int accountId, string fullName, string username)
+        public static void UpdateAccount(int adminId, int accountId, string fullName, string username,
+            string studentNumber)
         {
             ValidateIdentity(fullName, username);
-            ExecuteManagedUpdate(adminId, accountId,
-                "AdSoyad = @name, KullaniciAdi = @username",
-                command =>
+            using (var connection = Database.OpenConnection())
+            using (var transaction = connection.BeginTransaction())
+            using (var command = connection.CreateCommand())
+            {
+                RequireAdmin(connection, transaction, adminId);
+                command.Transaction = transaction;
+                command.CommandText = @"SELECT Rol, StudentNumber FROM Kullanicilar
+                    WHERE Id = @id AND Rol IN ('Ogretmen', 'Ogrenci');";
+                command.Parameters.AddWithValue("@id", accountId);
+
+                string role;
+                bool legacyNumberMissing;
+                using (var reader = command.ExecuteReader())
                 {
-                    command.Parameters.AddWithValue("@name", fullName.Trim());
-                    command.Parameters.AddWithValue("@username", username.Trim());
-                });
+                    if (!reader.Read())
+                        throw new AccountException("Kullanıcı bulunamadı.", "Account not found.");
+                    role = reader.GetString(0);
+                    legacyNumberMissing = reader.IsDBNull(1);
+                }
+                studentNumber = NormalizeStudentNumber(role, studentNumber, legacyNumberMissing);
+                EnsureStudentNumberAvailable(connection, transaction, studentNumber, accountId);
+                command.CommandText = @"UPDATE Kullanicilar SET AdSoyad = @name,
+                    KullaniciAdi = @username, StudentNumber = @studentNumber
+                    WHERE Id = @id AND Rol IN ('Ogretmen', 'Ogrenci');";
+                command.Parameters.AddWithValue("@name", fullName.Trim());
+                command.Parameters.AddWithValue("@username", username.Trim());
+                command.Parameters.AddWithValue("@studentNumber", (object)studentNumber ?? DBNull.Value);
+                if (command.ExecuteNonQuery() != 1)
+                    throw new AccountException("Kullanıcı bulunamadı.", "Account not found.");
+                transaction.Commit();
+            }
         }
 
         public static void ResetPassword(int adminId, int accountId, string password)
@@ -199,18 +230,19 @@ namespace HomeworkTracker
         }
 
         private static void InsertAccount(SqliteConnection connection, SqliteTransaction transaction,
-            string fullName, string username, string passwordHash, string role)
+            string fullName, string username, string passwordHash, string role, string studentNumber)
         {
             using (var command = connection.CreateCommand())
             {
                 command.Transaction = transaction;
                 command.CommandText = @"INSERT INTO Kullanicilar
-                    (AdSoyad, KullaniciAdi, Sifre, PasswordHash, Rol, IsActive)
-                    VALUES (@name, @username, '', @hash, @role, 1);";
+                    (AdSoyad, KullaniciAdi, Sifre, PasswordHash, Rol, IsActive, StudentNumber)
+                    VALUES (@name, @username, '', @hash, @role, 1, @studentNumber);";
                 command.Parameters.AddWithValue("@name", fullName.Trim());
                 command.Parameters.AddWithValue("@username", username.Trim());
                 command.Parameters.AddWithValue("@hash", passwordHash);
                 command.Parameters.AddWithValue("@role", role);
+                command.Parameters.AddWithValue("@studentNumber", (object)studentNumber ?? DBNull.Value);
                 command.ExecuteNonQuery();
             }
         }
@@ -244,7 +276,8 @@ namespace HomeworkTracker
         private static UserAccount ReadAccount(SqliteDataReader reader)
         {
             return new UserAccount(reader.GetInt32(0), reader.GetString(1), reader.GetString(2),
-                reader.GetString(3), reader.GetInt32(4) == 1);
+                reader.GetString(3), reader.GetInt32(4) == 1,
+                reader.IsDBNull(5) ? null : reader.GetString(5));
         }
 
         private static bool IsKnownRole(string role)
@@ -258,6 +291,41 @@ namespace HomeworkTracker
                 || fullName.Trim().Length > 100 || username.Trim().Length > 100)
                 throw new AccountException("Ad soyad ve kullanıcı adı 1–100 karakter olmalıdır.",
                     "Full name and username must contain 1–100 characters.");
+        }
+
+        private static string NormalizeStudentNumber(string role, string studentNumber, bool allowMissing)
+        {
+            if (role != StudentRole)
+                return null;
+
+            string number = (studentNumber ?? string.Empty).Trim();
+            if (number.Length == 0 && allowMissing)
+                return null;
+            if (number.Length == 0)
+                throw new AccountException("Öğrenci numarası zorunludur.", "Student number is required.");
+            if (number.Length > MaximumStudentNumberLength ||
+                !Regex.IsMatch(number, @"\A[A-Za-z0-9][A-Za-z0-9-]*\z"))
+                throw new AccountException(
+                    "Öğrenci numarası 1–32 karakter olmalı, harf veya rakamla başlamalı; yalnızca harf, rakam ve tire içerebilir.",
+                    "Student number must be 1–32 characters, start with a letter or digit, and contain only letters, digits or hyphens.");
+            return number;
+        }
+
+        private static void EnsureStudentNumberAvailable(SqliteConnection connection, SqliteTransaction transaction,
+            string studentNumber, int accountId)
+        {
+            if (studentNumber == null) return;
+            using (var command = connection.CreateCommand())
+            {
+                command.Transaction = transaction;
+                command.CommandText = @"SELECT COUNT(*) FROM Kullanicilar
+                    WHERE StudentNumber = @number COLLATE NOCASE AND Id <> @id;";
+                command.Parameters.AddWithValue("@number", studentNumber);
+                command.Parameters.AddWithValue("@id", accountId);
+                if (Convert.ToInt64(command.ExecuteScalar()) != 0)
+                    throw new AccountException("Bu öğrenci numarası zaten kullanılıyor.",
+                        "This student number is already taken.");
+            }
         }
 
         private static void ValidatePassword(string password)

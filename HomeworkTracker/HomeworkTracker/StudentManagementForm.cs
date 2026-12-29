@@ -10,6 +10,7 @@ namespace HomeworkTracker
     {
         private readonly int teacherId;
         private DataTable students;
+        private int visibleStudentCount;
 
         // Keep the parameterless constructor for the Windows Forms designer.
         public StudentManagementForm()
@@ -38,6 +39,8 @@ namespace HomeworkTracker
             Text = Localization.SelectText("Öğrencilerim", "My Students");
             lblTitle.Text = Localization.SelectText("Sınıflarıma Kayıtlı Öğrenciler", "Students Enrolled in My Classes");
             btnLanguage.Text = Localization.ButonYazisi;
+            txtSearch.Hint = Localization.SelectText("Öğrenci no, ad veya kullanıcı adı", "Student no, name or username");
+            colStudentNumber.HeaderText = Localization.SelectText("Öğrenci No", "Student No.");
             colFullName.HeaderText = Localization.SelectText("Ad Soyad", "Full Name");
             colUsername.HeaderText = Localization.SelectText("Kullanıcı Adı", "Username");
             colClassCount.HeaderText = Localization.SelectText("Sınıf Sayısı", "Classes");
@@ -53,13 +56,13 @@ namespace HomeworkTracker
             try
             {
                 students = ClassService.GetTeacherStudents(teacherId);
-                dgvStudents.DataSource = students;
-                dgvStudents.ClearSelection();
+                RenderStudentList();
                 ApplyLanguage();
             }
             catch (Exception ex)
             {
                 students = null;
+                visibleStudentCount = 0;
                 dgvStudents.DataSource = null;
                 UpdateSummary();
                 AccountUi.ShowError(this, ex);
@@ -67,12 +70,27 @@ namespace HomeworkTracker
             }
         }
 
+        private void HandleSearchChanged(object sender, EventArgs e)
+        {
+            RenderStudentList();
+        }
+
+        private void RenderStudentList()
+        {
+            if (students == null) return;
+            DataTable filtered = ClassService.FilterStudentRows(students, txtSearch.Text);
+            dgvStudents.DataSource = filtered;
+            dgvStudents.ClearSelection();
+            visibleStudentCount = filtered.Rows.Count;
+            UpdateSummary();
+        }
+
         private void UpdateSummary()
         {
             int count = students == null ? 0 : students.Rows.Count;
-            lblSummary.Text = count == 0
-                ? Localization.SelectText("Sınıflarınıza kayıtlı öğrenci yok.", "No students enrolled in your classes.")
-                : Localization.SelectText($"Toplam öğrenci: {count}", $"Total students: {count}");
+            lblSummary.Text = visibleStudentCount == count
+                ? Localization.SelectText($"Toplam öğrenci: {count}", $"Total students: {count}")
+                : Localization.SelectText($"Gösterilen: {visibleStudentCount} / {count}", $"Showing: {visibleStudentCount} / {count}");
         }
 
         private void HandleStudentCellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
